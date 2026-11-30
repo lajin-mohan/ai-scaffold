@@ -78,6 +78,9 @@ const ROOT_FILES = [
   '.claude/**',
   'AGENTS.md',
   'CLAUDE.md',
+  // The project's check contract (item 87). It lives under the otherwise
+  // excluded scripts/ directory, so root files are tested before exclusions.
+  'scripts/verify',
 ];
 
 export const CREATE_ROOT_FILES_BY_PROFILE = {
@@ -125,6 +128,8 @@ export const PROTECTED_PATHS = [
   'tasks/lessons.md',
   // The project's own context (item 112): a starter only when absent.
   'PROJECT.md',
+  // The project's check contract (item 87): an existing one is the team's.
+  'scripts/verify',
 ];
 
 /**
@@ -228,12 +233,12 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
       continue;
     }
 
-    if (matchesAny(relPath, EXCLUDED_DEFAULT_PATTERNS)) {
+    const isRootFile = matchesAny(logicalRel, [...ROOT_FILES, ...profileRootFiles]);
+    if (!isRootFile && matchesAny(relPath, EXCLUDED_DEFAULT_PATTERNS)) {
       plan.skipAppSource.push({ src: srcFile, rel: relPath });
       continue;
     }
 
-    const isRootFile = matchesAny(logicalRel, [...ROOT_FILES, ...profileRootFiles]);
     // Plan rels are always POSIX: the dedupe below and every consumer key on
     // forward slashes. path.join here made Windows init plan .ai-scaffold/README.md
     // twice, and the generic scaffold README overwrote the project one.

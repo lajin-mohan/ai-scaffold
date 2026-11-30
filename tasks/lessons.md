@@ -12,6 +12,24 @@ This file records patterns from mistakes and corrections. Claude reads this at t
 
 <!-- Add lessons below as they are captured. Most recent at the top. -->
 
+## 2026-11-30 — Row 2 findings came from template sources, not generated output
+
+- **Mistake:** while planning item 87, I reported that every generated project
+  runs a Node CI pipeline that fails, that Python is never tested in CI, and
+  that three profiles ship always-pass `echo` scripts. All three came from
+  reading `templates/<profile>/.github/workflows/ci.yml` and
+  `templates/<profile>/package.json`. A project generated from the packed
+  tarball has none of them: `.github/**` and `scripts/**` are default
+  exclusions in `file-plan.js`, and only node and laravel ship a
+  `package.json`. A decision (CI scope) was approved on that false premise.
+- **Why:** a file under `templates/` looked like shipped output. Whether it
+  ships depends on `file-plan.js` exclusions and `CREATE_ROOT_FILES_BY_PROFILE`,
+  which I did not check before stating the findings.
+- **Rule:** before reporting a defect in what adopters get, generate a project
+  from the packed tarball and look at that output (rule 1 in `CLAUDE.md`
+  applies to findings, not only to fixes). If a decision was already made on an
+  unverified finding, reopen it.
+
 ## 2026-11-26 — The eval preflight threw away the evidence that named its cause
 
 - **Mistake:** the item 99 preflight failed with "not logged in" in every

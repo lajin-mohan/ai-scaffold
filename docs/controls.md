@@ -7,7 +7,7 @@ instruction is never mistaken for a guarantee.
 | Kind | Where it lives | Applies to |
 |---|---|---|
 | **Git hooks** | `.claude/hooks/pre-commit` and `commit-msg`, installed into git | Every commit, from any tool or person |
-| **CI** | `.github/workflows/ci.yml`, plus `.ai-scaffold/ci/branch-flow.yml` once you activate it | Every push and pull request |
+| **CI** | `.ai-scaffold/ci/branch-flow.yml`, once you copy it into `.github/workflows/` | Every pull request |
 | **Claude Code settings and hooks** | `.claude/settings.json`, `.claude/hooks/*.sh` | Claude Code only |
 | **Instructions** | `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.cursorrules`, `.github/copilot-instructions.md` | Whatever the model chooses to follow |
 
@@ -21,7 +21,7 @@ Instructions are requests, not controls.
 |---|---|---|---|---|---|
 | `pre-commit`: branch name, lint, typecheck, tests or `scripts/verify`, gitleaks | Yes | Yes | Yes | Yes | Yes |
 | `commit-msg`: rejects `Co-Authored-By:` | Yes | Yes | Yes | Yes | Yes |
-| CI: lint, typecheck, tests, dependency audit, gitleaks, Semgrep | Yes | Yes | Yes | Yes | Yes |
+| CI, once activated: branch flow | Yes | Yes | Yes | Yes | Yes |
 | Branch protection, once applied | Yes | Yes | Yes | Yes | Yes |
 | `permissions.deny`: secret file reads | File tools only | No | No | No | No |
 | `permissions.ask`: force push, hard reset, recursive delete | Yes | No | No | No | No |
@@ -41,12 +41,14 @@ approval or sandbox settings; configure those yourself.
 
 **Git hooks.** `git commit --no-verify` skips them, like any git hook. A check
 whose tool is not installed is skipped with a message, gitleaks included, so a
-machine without gitleaks commits with no local secrets scan. CI and branch
+machine without gitleaks commits with no local secrets scan. `scripts/verify` is
+the exception: a missing tool fails it with exit code 127. CI and branch
 protection are what make the rules hold.
 
-**CI.** It runs after the push. It catches a committed secret or a failing
-test, but a secret pushed to a shared branch is already exposed: rotate it. The
-gitleaks action needs a `GITLEAKS_LICENSE` secret in organisation repositories.
+**CI.** Nothing runs until you copy the shipped workflow into
+`.github/workflows/`. It runs after the push and catches a failing check, but it
+does not scan for secrets unless you add a scanner, and a secret pushed to a
+shared branch is already exposed: rotate it.
 
 **Deny rules and the secret guard.** They stop Claude's Read, Edit, Write,
 Grep and Glob tools from opening a secret file. They do not stop a shell
@@ -151,6 +153,6 @@ branches, installs, builds and tests.
 
 1. Apply branch protection:
    `bash .ai-scaffold/setup/setup-branch-protection.sh owner/repo`.
-2. Install gitleaks locally so the pre-commit scan runs; keep it in CI.
+2. Install gitleaks locally so the pre-commit scan runs.
 3. If an agent runs commands unattended, run it in a sandbox or container with
    no access to your real credentials.

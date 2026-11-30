@@ -41,7 +41,7 @@ const CLASS_RULES = [
     '.ai-scaffold/context.md',
     'tasks/lessons.md',
   ]],
-  ['seeded', ['CHANGELOG.md', 'PROJECT.md', 'tasks/todo/.gitkeep', 'tasks/done/.gitkeep']],
+  ['seeded', ['CHANGELOG.md', 'PROJECT.md', 'scripts/verify', 'tasks/todo/.gitkeep', 'tasks/done/.gitkeep']],
   ['merged', ['.claude/settings.json']],
   ['managed', ['CLAUDE.md', 'AGENTS.md', 'constitution.md', '.ai-scaffold/**', '.claude/**']],
 ].map(([cls, patterns]) => [cls, picomatch(patterns, MATCH)]);

@@ -24,6 +24,7 @@ import {
 } from '../core/governance-checks.js';
 import { checkClaudeCodeVersion } from '../core/claude-version.js';
 import { checkProjectContent } from '../core/project-content.js';
+import { checkVerifyScript } from '../core/verify-script.js';
 
 const MEMORY_REL = '.claude/MEMORY.md';
 const SETTINGS_REL = '.claude/settings-overrides.json';
@@ -207,6 +208,9 @@ export async function runDiagnostics(target, options = {}) {
   // 9. Verification configured — a bootstrapped project with no test/lint/
   // typecheck/build commands cannot satisfy the verification mandate.
   checks.push(checkVerificationConfigured(manifestData));
+
+  // Item 87: scripts/verify exists and is configured. Read, never run.
+  checks.push(await checkVerifyScript(target));
 
   // 10. Governance skeleton — files the shipped CLAUDE.md workflow references.
   checks.push(await checkGovernanceSkeleton(target));

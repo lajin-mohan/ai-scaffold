@@ -48,6 +48,7 @@
     "templates/*/composer.json",
     "templates/*/ci/**",
     "templates/*/setup/**",
+    "templates/*/scripts/verify",
     "templates/*/test/**",
     "templates/*/phpunit.xml",
     "templates/*/artisan",

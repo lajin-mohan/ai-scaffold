@@ -13,7 +13,23 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 
 ## [Unreleased]
 
+### Added
+- **Every profile ships a default `scripts/verify` (item 87).** It is the one
+  check contract: the pre-commit hook already runs it in place of the stack's
+  test step, and agents are told to run it before calling work done. node runs
+  `npm test`, python `pytest`, golang `go vet` and `go test`, laravel
+  `vendor/bin/phpunit`; generic exits 2 until the team configures it, so its
+  commits fail until a check exists. Exit codes: 0 passed, 1 a check failed,
+  2 not configured, 127 a required tool is missing. `ais create` and `ais init`
+  add it, `init` never overwrites an existing one, and **`ais update` adds it to
+  projects that lack it** but never replaces it.
+- **`ais doctor` reports whether `scripts/verify` exists and is configured.**
+  It reads the file and never runs it.
+
 ### Fixed
+- `.ai-scaffold/controls.md` no longer claims generated projects run a CI
+  workflow with lint, audit, gitleaks and Semgrep. No profile ships an active
+  workflow; the page now names the opt-in branch-flow one.
 - **Evaluation harness (maintainer tooling, not shipped): invalid runs are no
   longer scored as agent failures.** The item 99 smoke runner worked under a
   Windows short-name temporary path, where headless Claude Code denies writes,
