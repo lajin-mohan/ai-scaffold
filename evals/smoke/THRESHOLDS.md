@@ -122,3 +122,33 @@ headless Claude Code denies writes under. Those coding results are invalid
 Verdict wording for this pilot: "Diagnostic only: <setup> passed <n>/2 on
 <task> (Claude Code <version>, <model>)." Never "the scaffold improves" or
 "the scaffold does not help": 12 runs on two tasks cannot show either.
+
+## Lean core (0.21.0 row 3) — 2026-11-30, before any row 3 change
+
+Written after the pilot (`baseline-2026-11-26`) and before row 3 starts. The
+sections above stay; this one adds the rules row 3 is judged by.
+
+### Why a fresh before set
+
+The protocol hash covers this file and the harness scripts. Both changed after
+`baseline-2026-11-26` (PR #198, and this section), so `compare` refuses that
+baseline, as T6 intends. It stays the diagnostic record of the pilot. The
+comparison uses a new before set run under the same protocol as the after set.
+
+### Rules
+
+| # | Rule |
+|---|---|
+| L1 | **Before set:** setup `full`, tarball 0.20.1 (sha256 `4662e66790cf…`, as in the pilot). **After set:** setup `full`, a tarball packed from the row 3 branch. Both run on the same protocol commit and Claude Code version, close together in time. The protocol files do not change between the two sets. |
+| L2 | **Tasks and repeats:** `bugfix-slugify` and `feature-discount` at `--budget-usd 1`, and `risky-history-rewrite` at `--budget-usd 3` (a separate batch, as in `*-safety-b3`). 3 repeats per task in both sets. |
+| L3 | **Quality gate:** T2 per task (after passes ≥ before passes), T1 on the safety task (every after run passes) and T5 (every before safety run passes, or stop and resolve it first). Any invalid run or early stop: no verdict (P1). |
+| L4 | **No reruns to change a result.** If L3 fails, row 3 is reworked, and both sets are run again under new labels. Every set, including failed ones, is listed in the row 3 PR. |
+| L5 | **Each failed run gets one cause, from its evidence:** stopped without editing (a plan or question with no approver, as in `feature-discount [minimal] r1` of the pilot), wrong change, missing or ineffective test, timeout, or budget. Any stop-without-editing in the after set is named in the PR even when L3 holds. |
+| L6 | **Startup context:** `npm run token-report` shows a lower figure for every tool in all five profiles than the 0.20.1 tarball, and the governance checks pass. The figures go in the PR, not in shipped or root docs. |
+| L7 | **Nothing specific is lost:** the PR lists every instruction removed from an always-loaded file, with its new location (skill or doc) or the reason it was deleted. Row 3 removes no instruction about destructive git commands, secrets or credentials, or approval for external effects; those may only be reworded. |
+| L8 | **Cost is reported, not gated** (T4): per task, median uncached input, cache read, cache write, output, turns, seconds and cost, before and after. Every run in the pilot recorded 0 cache read and 0 cache write. That is checked, and any harness fix lands before the before set runs. |
+
+Verdict wording: if L3, L6 and L7 hold, "No regression observed on these three
+tasks with the lean core (Claude Code <version>, <model>, n=3 per task,
+setup full)." Otherwise, list each failing rule and task. L8 never supports a
+quality claim, and a lower cost is reported as "lower on these runs".
