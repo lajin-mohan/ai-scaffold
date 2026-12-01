@@ -78,10 +78,13 @@ const ROOT_FILES = [
   '.claude/**',
   'AGENTS.md',
   'CLAUDE.md',
-  // The project's check contract (item 87). It lives under the otherwise
-  // excluded scripts/ directory, so root files are tested before exclusions.
-  'scripts/verify',
 ];
+
+// The project's check contract (item 87). Create only: init and update on an
+// init install never add it, because it changes what an existing repo's
+// commits must pass. It lives under the otherwise excluded scripts/
+// directory, so root files are tested before exclusions.
+const CREATE_VERIFY_SCRIPT = 'scripts/verify';
 
 export const CREATE_ROOT_FILES_BY_PROFILE = {
   generic: ['.gitignore'],
@@ -128,8 +131,6 @@ export const PROTECTED_PATHS = [
   'tasks/lessons.md',
   // The project's own context (item 112): a starter only when absent.
   'PROJECT.md',
-  // The project's check contract (item 87): an existing one is the team's.
-  'scripts/verify',
 ];
 
 /**
@@ -177,7 +178,7 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
   const profileName = path.basename(sourceDir);
   const profileRootFiles = existingTarget
     ? []
-    : ['.gitignore', '.gitattributes', ...(CREATE_ROOT_FILES_BY_PROFILE[profileName] ?? [])];
+    : ['.gitignore', '.gitattributes', CREATE_VERIFY_SCRIPT, ...(CREATE_ROOT_FILES_BY_PROFILE[profileName] ?? [])];
 
   // Always-generate files: these have no template source; they are built
   // programmatically by copy.js generateFile().

@@ -92,6 +92,20 @@ describe('pre-commit hook: scripts/verify', { timeout: 60_000 }, () => {
     expect(out).toContain('was not found');
   });
 
+  it('warns instead of blocking when scripts/verify is not configured (exit 2)', () => {
+    write('scripts/verify', 'exit 2\n');
+    const { status, out } = runHook();
+    expect(status, out).toBe(0);
+    expect(out).toContain('WARN: scripts/verify is not configured yet (exit 2)');
+  });
+
+  it('lets a fresh generic project commit with the shipped default verify script', () => {
+    fs.copySync(path.join(REPO_ROOT, 'templates', 'generic', 'scripts', 'verify'), path.join(repo, 'scripts', 'verify'));
+    const { status, out } = runHook();
+    expect(status, out).toBe(0);
+    expect(out).toContain('not configured yet');
+  });
+
   it('runs scripts/verify even when no stack is detected', () => {
     write('scripts/verify', 'exit 1\n');
     const { status, out } = runHook();

@@ -42,7 +42,8 @@ approval or sandbox settings; configure those yourself.
 **Git hooks.** `git commit --no-verify` skips them, like any git hook. A check
 whose tool is not installed is skipped with a message, gitleaks included, so a
 machine without gitleaks commits with no local secrets scan. `scripts/verify` is
-the exception: a missing tool fails it with exit code 127. CI and branch
+the exception: a missing tool fails it with exit code 127. Exit code 2 (not
+configured yet, as the generic default ships) only warns. CI and branch
 protection are what make the rules hold.
 
 **CI.** Nothing runs until you copy the shipped workflow into

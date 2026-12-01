@@ -27,22 +27,21 @@ describe('scripts/verify shipping', () => {
     expect(scripts).toEqual([VERIFY_REL]);
   });
 
-  it('init adds scripts/verify when the repository has none', async () => {
-    const target = tempDir();
-    const plan = await buildFilePlan(templatePath('node'), target, { existingTarget: true });
-    expect(plan.copy.map((f) => f.rel)).toContain(VERIFY_REL);
+  it.each(SUPPORTED_PROFILES)('init never adds %s scripts/verify to an existing repository', async (profile) => {
+    const plan = await buildFilePlan(templatePath(profile), tempDir(), { existingTarget: true });
+    const written = [...plan.copy, ...plan.skipProtected].map((f) => f.rel);
+    expect(written.filter((rel) => rel.endsWith('scripts/verify'))).toEqual([]);
   });
 
-  it('init keeps an existing scripts/verify', async () => {
+  it('init leaves an existing scripts/verify out of its plan', async () => {
     const target = tempDir();
     mkdirSync(path.join(target, 'scripts'));
     writeFileSync(path.join(target, VERIFY_REL), 'make check\n');
     const plan = await buildFilePlan(templatePath('node'), target, { existingTarget: true });
-    expect(plan.copy.map((f) => f.rel)).not.toContain(VERIFY_REL);
-    expect(plan.skipProtected.map((f) => f.rel)).toContain(VERIFY_REL);
+    expect([...plan.copy, ...plan.skipProtected].map((f) => f.rel)).not.toContain(VERIFY_REL);
   });
 
-  it('update treats scripts/verify as seeded: added if missing, never replaced', () => {
+  it('update classifies scripts/verify as seeded: added if rendered and missing, never replaced', () => {
     for (const installMode of ['create', 'init', 'unknown']) {
       expect(classifyPath(VERIFY_REL, { installMode, recorded: false })).toBe('seeded');
     }
@@ -128,7 +127,7 @@ describe('ais doctor scripts/verify check', () => {
   it('fails when the script is missing', async () => {
     const check = await checkVerifyScript(tempDir());
     expect(check.passed).toBe(false);
-    expect(check.message).toContain('ais update');
+    expect(check.message).toContain('ais create');
   });
 
   it('fails while the generic default is unconfigured', async () => {

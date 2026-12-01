@@ -24,7 +24,7 @@ export async function checkVerifyScript(target) {
       name,
       passed: false,
       severity: 'medium',
-      message: `No ${VERIFY_REL}: commits and CI share no check. Run \`ais update\` to add the profile default.`,
+      message: `No ${VERIFY_REL}: commits and CI share no check. Add one that runs this project's checks; \`ais create\` ships a default per profile.`,
     };
   }
   if (content.includes(UNCONFIGURED_MARKER)) {
@@ -32,7 +32,7 @@ export async function checkVerifyScript(target) {
       name,
       passed: false,
       severity: 'medium',
-      message: `${VERIFY_REL} is not configured yet and exits 2, so commits fail until it runs this project's checks.`,
+      message: `${VERIFY_REL} is not configured yet and exits 2: pre-commit only warns and checks nothing until it runs this project's checks.`,
     };
   }
   return { name, passed: true, severity: 'medium' };

@@ -12,6 +12,23 @@ This file records patterns from mistakes and corrections. Claude reads this at t
 
 <!-- Add lessons below as they are captured. Most recent at the top. -->
 
+## 2026-12-01 — The compat-matrix lesson recurred: PR #200 skipped both CI-only gates
+
+- **Mistake:** item 87 changed the file plan, an ownership class and the
+  pre-commit hook, passed the full suite and a packed-tarball check, and was
+  pushed. CI then failed `scripts/pre-publish-smoke.sh` (four stale assertions
+  and a blocked fresh-project commit) and `scripts/update-compat-matrix.js`
+  (AC-14: init installs gained `scripts/verify`). Two of those failures were
+  design defects in decisions A and B, not stale tests.
+- **Why:** the 2026-11-18 rule below already says to run the matrix locally
+  for this kind of change. It lives only in this file, which is read for
+  context, not at the moment of pushing; neither gate is part of `npm test`.
+- **Rule:** before pushing any change to `file-plan.js`, `ownership.js`,
+  `update`, doctor output or a shipped hook, run both
+  `bash scripts/pre-publish-smoke.sh` and `node scripts/update-compat-matrix.js`
+  and quote their result lines in the PR body. Making this mechanical (one npm
+  script that CI also calls) is a follow-up, not done here.
+
 ## 2026-11-30 — Row 2 findings came from template sources, not generated output
 
 - **Mistake:** while planning item 87, I reported that every generated project
