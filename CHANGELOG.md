@@ -29,6 +29,11 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 - **`ais doctor` reports whether `scripts/verify` exists and is configured.**
   It reads the file and never runs it; an init repository without one gets a
   suggestion, not a failure.
+- **An opt-in CI workflow runs `scripts/verify` on every pull request (item
+  87).** Each profile ships `.ai-scaffold/ci/verify.yml` with that stack's
+  setup steps. Like `branch-flow.yml`, it does nothing until copied into
+  `.github/workflows/`; `controls.md` and the branching rules say how to
+  activate it and require **Verify**.
 
 ### Fixed
 - `.ai-scaffold/controls.md` no longer claims generated projects run a CI
