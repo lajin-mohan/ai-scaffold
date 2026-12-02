@@ -29,6 +29,14 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 - **`ais doctor` reports whether `scripts/verify` exists and is configured.**
   It reads the file and never runs it; an init repository without one gets a
   suggestion, not a failure.
+- **A Claude Code Stop hook runs `scripts/verify` before Claude finishes a
+  turn (item 87).** `.claude/hooks/stop-verify.sh` runs only when the working
+  tree has uncommitted changes, skips a tree unchanged since the last pass,
+  and sends Claude back to work once when a check fails (never twice in a row).
+  Exit 2 or 127 only warns. A run longer than its 300-second timeout lets
+  Claude stop; pre-commit and CI remain the controls.
+  `ECC_STOP_VERIFY_DISABLED=1` turns it off. `ais update` adds it to existing
+  installs through the `settings.json` merge.
 
 ### Fixed
 - `.ai-scaffold/controls.md` no longer claims generated projects run a CI

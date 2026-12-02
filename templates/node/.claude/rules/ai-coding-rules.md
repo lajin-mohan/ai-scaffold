@@ -71,9 +71,9 @@ This is the correct response. Not silence, not invention.
 
 The H1-H8 rules above are prompt-level instructions. They work when the agent
 remembers to follow them and applies them honestly. To make the highest-value
-subset **deterministic**, the scaffold wires three Claude Code hooks into
+subset **deterministic**, the scaffold wires four Claude Code hooks into
 `.claude/settings.json` that fire at tool-call time, before or after the agent's
-Edit/Write/Bash call lands. The rules stay authoritative; the hooks are the
+Edit/Write/Bash call lands, or when it finishes a turn. The rules stay authoritative; the hooks are the
 enforcement layer.
 
 | Hook | Event | What it catches | Backing rule(s) |
@@ -81,8 +81,9 @@ enforcement layer.
 | `.claude/hooks/pre-write-fact-check.sh` | PreToolUse on Edit/Write/MultiEdit | Warns when an edit targets a file cited as `file:line` in this session but not verified by a Read in this session. Strict mode (`ECC_FACT_CHECK_STRICT=1`) blocks instead of warning. | H1, H2, H7 |
 | `.claude/hooks/post-write-console-warn.sh` | PostToolUse on Edit/Write/MultiEdit | Warns on newly-added `console.log` / `print(` / `println!(` / `var_dump(` / `print_r(` / `dd(` / `dump(` / `error_log(` to `.ts/.tsx/.js/.jsx/.mjs/.cjs/.py/.rs/.php` files (detected via `git diff`, so pre-existing statements are not flagged). | coding-standards "no debug logs" |
 | `.claude/hooks/pre-bash-quality-gate.sh` | PreToolUse on Bash | Before `git commit`, blocks when the `pre-commit` or `commit-msg` git hook is not installed, so git's own hooks check the commit. It does not run the checks itself. Ignores `--no-verify`, which skips git's hooks. | coding-standards "lint + typecheck pass before any review" |
+| `.claude/hooks/stop-verify.sh` | Stop | When Claude finishes a turn with uncommitted changes, runs `scripts/verify` and sends Claude back once if a check fails. Skips an unchanged tree after a pass; exit 2 or 127 only warns. | §5 V1, V2 |
 
-All three hooks **fail open** in template state — they exit 0 when the
+All four hooks **fail open** in template state — they exit 0 when the
 scaffold itself is being worked on before `/ais-bootstrap` configures the stack.
 This keeps the scaffold working in CI; downstream projects must keep their own
 pre-commit hooks and gate configuration up to date.

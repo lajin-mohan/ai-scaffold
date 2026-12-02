@@ -5,10 +5,17 @@ after 113 (pre-commit runs a committed `scripts/verify`).
 
 ## Status
 
-PR 1 implemented 2026-11-30 on `feature/87-verify`: default script per profile,
-shipping on create (and update of create installs), `ais doctor` check.
-PR 2: inert CI workflow `.ai-scaffold/ci/verify.yml` per profile (drafted, split
-out to keep PR 1 under 400 lines) and the Claude Stop hook.
+PR 1 merged 2026-12-02 (#200): default script per profile, shipping on create
+(and update of create installs), `ais doctor` check, exit 2 warns in pre-commit.
+PR 2 implemented 2026-12-02 as two PRs: `feature/87-verify-ci` (inert CI
+workflow `.ai-scaffold/ci/verify.yml` per profile) and `feature/87-stop-hook`
+(the Claude Stop hook `.claude/hooks/stop-verify.sh`).
+
+**D — Stop hook (2026-12-02):** runs `scripts/verify` itself, only on a dirty
+tree, cached by tree state after a pass; blocks once on a failing check
+(`stop_hook_active` guard), warns on exit 2 or 127; 300 s timeout, which fails
+open. Blocks through JSON, because exit 2 with "No such file" in stderr is
+non-blocking for Stop (code.claude.com/docs/en/hooks, read 2026-12-02).
 
 ## Decisions (2026-11-30)
 
