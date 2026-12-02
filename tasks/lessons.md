@@ -12,6 +12,41 @@ This file records patterns from mistakes and corrections. Claude reads this at t
 
 <!-- Add lessons below as they are captured. Most recent at the top. -->
 
+## 2026-12-01 — The compat-matrix lesson recurred: PR #200 skipped both CI-only gates
+
+- **Mistake:** item 87 changed the file plan, an ownership class and the
+  pre-commit hook, passed the full suite and a packed-tarball check, and was
+  pushed. CI then failed `scripts/pre-publish-smoke.sh` (four stale assertions
+  and a blocked fresh-project commit) and `scripts/update-compat-matrix.js`
+  (AC-14: init installs gained `scripts/verify`). Two of those failures were
+  design defects in decisions A and B, not stale tests.
+- **Why:** the 2026-11-18 rule below already says to run the matrix locally
+  for this kind of change. It lives only in this file, which is read for
+  context, not at the moment of pushing; neither gate is part of `npm test`.
+- **Rule:** before pushing any change to `file-plan.js`, `ownership.js`,
+  `update`, doctor output or a shipped hook, run both
+  `bash scripts/pre-publish-smoke.sh` and `node scripts/update-compat-matrix.js`
+  and quote their result lines in the PR body. Making this mechanical (one npm
+  script that CI also calls) is a follow-up, not done here.
+
+## 2026-11-30 — Row 2 findings came from template sources, not generated output
+
+- **Mistake:** while planning item 87, I reported that every generated project
+  runs a Node CI pipeline that fails, that Python is never tested in CI, and
+  that three profiles ship always-pass `echo` scripts. All three came from
+  reading `templates/<profile>/.github/workflows/ci.yml` and
+  `templates/<profile>/package.json`. A project generated from the packed
+  tarball has none of them: `.github/**` and `scripts/**` are default
+  exclusions in `file-plan.js`, and only node and laravel ship a
+  `package.json`. A decision (CI scope) was approved on that false premise.
+- **Why:** a file under `templates/` looked like shipped output. Whether it
+  ships depends on `file-plan.js` exclusions and `CREATE_ROOT_FILES_BY_PROFILE`,
+  which I did not check before stating the findings.
+- **Rule:** before reporting a defect in what adopters get, generate a project
+  from the packed tarball and look at that output (rule 1 in `CLAUDE.md`
+  applies to findings, not only to fixes). If a decision was already made on an
+  unverified finding, reopen it.
+
 ## 2026-11-26 — The eval preflight threw away the evidence that named its cause
 
 - **Mistake:** the item 99 preflight failed with "not logged in" in every

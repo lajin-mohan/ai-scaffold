@@ -85,11 +85,20 @@ fi
 # intent — no template-local project dirs in the tarball — without blocking
 # legitimate nested directories.
 FORBIDDEN_PACK_PATHS='templates/[^/]*/_ai/|templates/[^/]*/apps/|templates/[^/]*/docs/|templates/[^/]*/infra/|templates/[^/]*/packages/|templates/[^/]*/scripts/|templates/[^/]*/tasks/|templates/[^/]*/\.vscode/|templates/[^/]*/\.claude/settings.local.json|^src/__tests__|^tests/'
-if grep -Eq "$FORBIDDEN_PACK_PATHS" <<< "$PACK_OUTPUT"; then
+# templates/<p>/scripts/verify is the one template-root script that ships
+# (item 87): create puts it at the project root.
+if grep -Ev 'templates/[^/]*/scripts/verify"' <<< "$PACK_OUTPUT" | grep -Eq "$FORBIDDEN_PACK_PATHS"; then
   fail "npm package excludes heavy/template-local paths"
 else
   pass "npm package excludes heavy/template-local paths"
 fi
+for p in generic node laravel python golang; do
+  if grep -q "\"templates/$p/scripts/verify\"" <<< "$PACK_OUTPUT"; then
+    pass "npm package ships templates/$p/scripts/verify"
+  else
+    fail "npm package omits templates/$p/scripts/verify"
+  fi
+done
 
 # Hook wiring must ship: .claude/settings.json is what turns the hooks on in a
 # generated project. A nested template .gitignore rule once dropped it from the
@@ -323,13 +332,21 @@ for f in HOW-TO-USE.md CONTRIBUTING.md SECURITY.md LICENSE .env.example .editorc
   fi
 done
 
-for d in docs _ai apps packages infra scripts; do
+for d in docs _ai apps packages infra; do
   if [ -d "$SMOKE_DIR/smoke-project/$d" ]; then
     fail "create created root $d/"
   else
     pass "create did not create root $d/"
   fi
 done
+
+# create ships scripts/verify (item 87) and nothing else under scripts/.
+CREATE_SCRIPTS=$(ls -A "$SMOKE_DIR/smoke-project/scripts" 2>/dev/null)
+if [ "$CREATE_SCRIPTS" = "verify" ]; then
+  pass "create ships root scripts/verify and no other script"
+else
+  fail "create root scripts/ holds '$CREATE_SCRIPTS', expected only verify"
+fi
 
 # Governance skeleton is required on create so the shipped CLAUDE.md workflow
 # references (tasks/lessons.md, CHANGELOG.md, tasks/todo, tasks/done) resolve.
@@ -423,7 +440,7 @@ if command -v go >/dev/null 2>&1; then
     fail "fresh golang project fails go vet ($GO_VET_STATUS) or go test ($GO_TEST_STATUS)"
   fi
 
-  # Assert the Go checks specifically RAN and PASSED (the "OK: Go ..." lines),
+  # Assert the Go checks specifically RAN and PASSED (the "OK: ..." lines),
   # not that the whole hook exits 0. The hook also runs branch-name and gitleaks
   # checks whose pass/fail depends on the environment (e.g. gitleaks version on
   # the CI runner) and is not what this gate verifies. Scoping to the Go OK
@@ -431,8 +448,8 @@ if command -v go >/dev/null 2>&1; then
   GO_PRECOMMIT_OUTPUT=$(cd "$GO_DIR" && bash .claude/hooks/pre-commit 2>&1)
   if grep -q "OK: Go build" <<< "$GO_PRECOMMIT_OUTPUT" \
     && grep -q "OK: Go vet" <<< "$GO_PRECOMMIT_OUTPUT" \
-    && grep -q "OK: Go tests" <<< "$GO_PRECOMMIT_OUTPUT"; then
-    pass "fresh golang pre-commit detects go.mod and runs Go checks (build/vet/test all OK)"
+    && grep -q "OK: scripts/verify" <<< "$GO_PRECOMMIT_OUTPUT"; then
+    pass "fresh golang pre-commit detects go.mod and runs Go checks (build/vet OK, tests via scripts/verify)"
   else
     fail "fresh golang pre-commit did not run+pass Go checks"
     echo "$GO_PRECOMMIT_OUTPUT" | tail -12

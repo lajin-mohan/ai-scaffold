@@ -80,6 +80,12 @@ const ROOT_FILES = [
   'CLAUDE.md',
 ];
 
+// The project's check contract (item 87). Create only: init and update on an
+// init install never add it, because it changes what an existing repo's
+// commits must pass. It lives under the otherwise excluded scripts/
+// directory, so root files are tested before exclusions.
+const CREATE_VERIFY_SCRIPT = 'scripts/verify';
+
 export const CREATE_ROOT_FILES_BY_PROFILE = {
   generic: ['.gitignore'],
   node: ['package.json', 'test/smoke.test.js'],
@@ -172,7 +178,7 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
   const profileName = path.basename(sourceDir);
   const profileRootFiles = existingTarget
     ? []
-    : ['.gitignore', '.gitattributes', ...(CREATE_ROOT_FILES_BY_PROFILE[profileName] ?? [])];
+    : ['.gitignore', '.gitattributes', CREATE_VERIFY_SCRIPT, ...(CREATE_ROOT_FILES_BY_PROFILE[profileName] ?? [])];
 
   // Always-generate files: these have no template source; they are built
   // programmatically by copy.js generateFile().
@@ -228,12 +234,12 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
       continue;
     }
 
-    if (matchesAny(relPath, EXCLUDED_DEFAULT_PATTERNS)) {
+    const isRootFile = matchesAny(logicalRel, [...ROOT_FILES, ...profileRootFiles]);
+    if (!isRootFile && matchesAny(relPath, EXCLUDED_DEFAULT_PATTERNS)) {
       plan.skipAppSource.push({ src: srcFile, rel: relPath });
       continue;
     }
 
-    const isRootFile = matchesAny(logicalRel, [...ROOT_FILES, ...profileRootFiles]);
     // Plan rels are always POSIX: the dedupe below and every consumer key on
     // forward slashes. path.join here made Windows init plan .ai-scaffold/README.md
     // twice, and the generic scaffold README overwrote the project one.

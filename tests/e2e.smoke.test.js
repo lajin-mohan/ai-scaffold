@@ -79,7 +79,8 @@ describe('CLI e2e smoke', { timeout: 30_000 }, () => {
     expect(await fs.pathExists(path.join(targetDir, 'gitignore'))).toBe(false);
     expect(await fs.pathExists(path.join(targetDir, 'packages'))).toBe(false);
     expect(await fs.pathExists(path.join(targetDir, 'infra'))).toBe(false);
-    expect(await fs.pathExists(path.join(targetDir, 'scripts'))).toBe(false);
+    // scripts/ carries only the check contract; maintainer scripts stay out.
+    expect(await fs.readdir(path.join(targetDir, 'scripts'))).toEqual(['verify']);
 
     const gitHead = spawnSync('git', ['-C', targetDir, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf-8' });
     expect(gitHead.status, gitHead.stderr || gitHead.stdout).toBe(0);
