@@ -1,0 +1,34 @@
+# Runs scripts/verify on every pull request: the same checks the pre-commit
+# hook runs locally, enforced where they cannot be skipped.
+#
+# OPT-IN. This file ships to `.ai-scaffold/ci/verify.yml` and is NOT active
+# until you copy it into place:
+#
+#     mkdir -p .github/workflows
+#     cp .ai-scaffold/ci/verify.yml .github/workflows/verify.yml
+#
+# It needs a committed scripts/verify; `ais create` adds one, and a repository
+# set up with `ais init` writes its own. Then make "Verify" a required status
+# check on `dev` and `main`. It ships inert because the scaffold does not add
+# workflows to a repository uninvited.
+# Change the setup steps below if this project needs other tools.
+
+name: Verify
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: bash scripts/verify

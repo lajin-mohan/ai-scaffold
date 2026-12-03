@@ -7,7 +7,7 @@ instruction is never mistaken for a guarantee.
 | Kind | Where it lives | Applies to |
 |---|---|---|
 | **Git hooks** | `.claude/hooks/pre-commit` and `commit-msg`, installed into git | Every commit, from any tool or person |
-| **CI** | `.ai-scaffold/ci/branch-flow.yml`, once you copy it into `.github/workflows/` | Every pull request |
+| **CI** | `.ai-scaffold/ci/branch-flow.yml` and `verify.yml`, once you copy them into `.github/workflows/` | Every pull request |
 | **Claude Code settings and hooks** | `.claude/settings.json`, `.claude/hooks/*.sh` | Claude Code only |
 | **Instructions** | `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.cursorrules`, `.github/copilot-instructions.md` | Whatever the model chooses to follow |
 
@@ -21,7 +21,7 @@ Instructions are requests, not controls.
 |---|---|---|---|---|---|
 | `pre-commit`: branch name, lint, typecheck, tests or `scripts/verify`, gitleaks | Yes | Yes | Yes | Yes | Yes |
 | `commit-msg`: rejects `Co-Authored-By:` | Yes | Yes | Yes | Yes | Yes |
-| CI, once activated: branch flow | Yes | Yes | Yes | Yes | Yes |
+| CI, once activated: branch flow, `scripts/verify` | Yes | Yes | Yes | Yes | Yes |
 | Branch protection, once applied | Yes | Yes | Yes | Yes | Yes |
 | `permissions.deny`: secret file reads | File tools only | No | No | No | No |
 | `permissions.ask`: force push, hard reset, recursive delete | Yes | No | No | No | No |
@@ -47,9 +47,9 @@ the exception: a missing tool fails it with exit code 127. Exit code 2 (not
 configured yet, as the generic default ships) only warns. CI and branch
 protection are what make the rules hold.
 
-**CI.** Nothing runs until you copy the shipped workflow into
-`.github/workflows/`. It runs after the push and catches a failing check, but it
-does not scan for secrets unless you add a scanner, and a secret pushed to a
+**CI.** Nothing runs until you copy the shipped workflows into
+`.github/workflows/`. They run after the push and catch a failing check, but they
+do not scan for secrets unless you add a scanner, and a secret pushed to a
 shared branch is already exposed: rotate it.
 
 **Deny rules and the secret guard.** They stop Claude's Read, Edit, Write,
@@ -162,6 +162,9 @@ branches, installs, builds and tests.
 
 1. Apply branch protection:
    `bash .ai-scaffold/setup/setup-branch-protection.sh owner/repo`.
-2. Install gitleaks locally so the pre-commit scan runs.
-3. If an agent runs commands unattended, run it in a sandbox or container with
+2. Copy `.ai-scaffold/ci/verify.yml` and `branch-flow.yml` into
+   `.github/workflows/` and require **Verify** and **Branch flow** on `dev` and
+   `main`. Verify fails until `scripts/verify` runs this project's checks.
+3. Install gitleaks locally so the pre-commit scan runs.
+4. If an agent runs commands unattended, run it in a sandbox or container with
    no access to your real credentials.

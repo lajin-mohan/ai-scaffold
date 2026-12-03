@@ -37,6 +37,11 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
   Claude stop; pre-commit and CI remain the controls.
   `ECC_STOP_VERIFY_DISABLED=1` turns it off. `ais update` adds it to existing
   installs through the `settings.json` merge.
+- **An opt-in CI workflow runs `scripts/verify` on every pull request (item
+  87).** Each profile ships `.ai-scaffold/ci/verify.yml` with that stack's
+  setup steps. Like `branch-flow.yml`, it does nothing until copied into
+  `.github/workflows/`; `controls.md` and the branching rules say how to
+  activate it and require **Verify**.
 
 ### Fixed
 - `.ai-scaffold/controls.md` no longer claims generated projects run a CI

@@ -47,6 +47,24 @@ describe('scripts/verify shipping', () => {
     }
   });
 
+  it.each([
+    ['generic', null],
+    ['node', 'actions/setup-node@v4'],
+    ['python', 'actions/setup-python@v5'],
+    ['golang', 'actions/setup-go@v5'],
+    ['laravel', 'shivammathur/setup-php@v2'],
+  ])('ships %s CI for scripts/verify inert under .ai-scaffold/ci/', async (profile, setup) => {
+    const plan = await buildFilePlan(templatePath(profile), tempDir());
+    const rels = plan.copy.map((f) => f.rel);
+    expect(rels).toContain('.ai-scaffold/ci/verify.yml');
+    expect(rels.filter((rel) => rel.startsWith('.github/workflows/'))).toEqual([]);
+    const workflow = readFileSync(path.join(templatePath(profile), 'ci', 'verify.yml'), 'utf8');
+    expect(workflow).toContain('- run: bash scripts/verify\n');
+    for (const other of ['setup-node', 'setup-python', 'setup-go', 'setup-php']) {
+      expect(workflow.includes(other)).toBe(Boolean(setup?.includes(other)));
+    }
+  });
+
   it('ships the stack command for each profile', () => {
     const expected = {
       node: 'run npm test',
