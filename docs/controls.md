@@ -30,6 +30,7 @@ Instructions are requests, not controls.
 | `pre-bash-quality-gate.sh`: git hooks installed before `git commit` | Yes, see limits | No | No | No | No |
 | `pre-write-fact-check.sh`: file cited but not read | Warns only | No | No | No | No |
 | `post-write-console-warn.sh`: new debug output | Reports after the edit | No | No | No | No |
+| `stop-verify.sh`: `scripts/verify` before Claude finishes a turn | Yes, see limits | No | No | No | No |
 | `governance-file-guard.sh`: governance files read or edited | Warns | No | No | No | No |
 | `token-budget-guard.sh`: session size | Warns at 300K, blocks at 500K | No | No | No | No |
 | Instructions in `AGENTS.md` and rules | Read | Read | Read | Read through its instruction file | Depends on the harness |
@@ -77,6 +78,13 @@ it does nothing.
 
 **The console warning.** A PostToolUse hook: it reports a new `console.log`
 or similar after the edit is made. It cannot prevent or undo the edit.
+
+**The verify-on-stop check.** When Claude finishes a turn with uncommitted
+changes, it runs `scripts/verify` and sends Claude back to work once if a check
+fails. It never blocks twice in a row, warns instead of blocking on exit 2 or
+127, and skips the run while the tree is unchanged since the last pass. A run
+longer than its 300-second timeout lets Claude stop. It does not run after a
+user interrupt. `ECC_STOP_VERIFY_DISABLED=1` turns it off.
 
 **Any Claude Code hook.** A hook that crashes or times out lets the tool call
 through, except the secret guard and the dangerous-command guard, which are set
