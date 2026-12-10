@@ -189,10 +189,11 @@ good requirements easier to execute, review, test, and hand off.
 When you run `/ais-plan`, the command reads the linked spec, project memory,
 rules, lessons, and role guidance before it proposes a plan. After one explicit
 approval, implementation runs inside that approved scope. Hooks guard dangerous
-tool use, verification proves the result, and `/ais-review` gives the work a second
-AI review before human PR review.
+tool use, `scripts/verify` proves the result, `/ais-review` gives the work a
+second AI review, and `/ais-commit` and the git hooks check each commit before
+human PR review.
 
-![AI Scaffold flow — spec and context inputs (BRD / FRD / ticket spec, .ai-scaffold/context.md, .claude/MEMORY.md + tasks/lessons.md, .claude/rules, .claude/roles + agents + skills) feed /ais-plan; it produces a plan, files, and verification; after one human "go", AI implementation runs under runtime guards (settings.json-wired hooks: secret/path guard, dangerous-bash guard, governance-file guard); then verify (lint / typecheck / tests / AC checks), /ais-review by backend + frontend + security + QA + architecture, and finally human PR review / merge decision](docs/assets/ai-scaffold-flow.png)
+![AI Scaffold flow — inputs (BRD / FRD / ticket spec via /ais-create-brd; AGENTS.md + PROJECT.md filled by /ais-bootstrap; .claude/MEMORY.md + tasks/lessons.md via /ais-lessons; .claude/rules + constitution.md; .claude/agents + skills) feed the plan; /ais-what-next shows where the work stands; /ais-plan --spec plans the task (/ais-debug for a bug) with files and verification; after one human "go", AI implementation runs under Claude Code runtime guards (secret/path guard, dangerous-bash guard, governance-file guard, fact-check, commit gate); then verify with scripts/verify, which the Stop hook runs before Claude ends a turn; /ais-review by backend, frontend, security, QA and architect reviewers (--lite for small changes, /ais-qa for UI changes); /ais-commit with pre-commit and commit-msg git hooks; and a pull request with CI checks and human review (/ais-deployment-review before a release). Every AI tool reads AGENTS.md, and git hooks, scripts/verify and the opt-in CI workflows apply to all of them](docs/assets/ai-scaffold-flow.png)
 
 ## Requirements First
 
