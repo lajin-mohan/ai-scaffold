@@ -1,9 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { buildTokenReport, hasPathsFrontmatter } from '../cli/core/token-report.js';
 import { applyInteractiveDefaults, resolveWithDefaults, validateBootstrapValues } from '../cli/core/prompts.js';
 import { buildFilePlan } from '../cli/core/file-plan.js';
@@ -14,6 +12,7 @@ import { buildDryRunPlan, emptyConflicts } from '../cli/core/dry-run-plan.js';
 import { getVersion } from '../cli/core/version.js';
 import { normalizeProfile, templatePath, toPosixPath, SUPPORTED_PROFILES, isSupportedProfile, profileHelpLine } from '../cli/core/paths.js';
 import { buildConstitution } from '../cli/core/content-templates.js';
+import { RETIRED_SETTINGS } from '../cli/core/migrations/index.js';
 
 describe('version', () => {
   it('returns a semver-compliant version', () => {
@@ -612,84 +611,40 @@ describe('generated package.json scripts', () => {
   }
 });
 
-describe('token-budget-guard.sh (item 64)', () => {
+describe('token-budget-guard.sh is retired (item 83)', () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(here, '../..');
 
-  it('is byte-identical across the repo copy and all five profiles', () => {
-    const repoHook = readFileSync(path.resolve(repoRoot, '.claude/hooks/token-budget-guard.sh'), 'utf-8');
-    expect(repoHook).toContain('WARN_TOKENS="${ECC_TOKEN_BUDGET_WARN_TOKENS:-300000}"');
-    expect(repoHook).toContain('BLOCK_TOKENS="${ECC_TOKEN_BUDGET_BLOCK_TOKENS:-500000}"');
-    for (const profile of SUPPORTED_PROFILES) {
-      const templateHook = readFileSync(
-        path.resolve(repoRoot, 'templates', profile, '.claude/hooks/token-budget-guard.sh'),
-        'utf-8',
-      );
-      expect(templateHook).toBe(repoHook);
+  it('no longer ships in the repo copy or any profile', () => {
+    const copies = [
+      '.claude/hooks/token-budget-guard.sh',
+      ...SUPPORTED_PROFILES.map((p) => `templates/${p}/.claude/hooks/token-budget-guard.sh`),
+    ];
+    for (const rel of copies) {
+      expect(existsSync(path.resolve(repoRoot, rel)), `${rel} should be removed`).toBe(false);
     }
   });
 
-  it('is wired into the PreToolUse matcher in every settings.json', () => {
+  it('is wired into no settings.json', () => {
     const settingsFiles = [
       '.claude/settings.json',
       ...SUPPORTED_PROFILES.map((p) => `templates/${p}/.claude/settings.json`),
     ];
     for (const rel of settingsFiles) {
-      const settings = JSON.parse(readFileSync(path.resolve(repoRoot, rel), 'utf-8'));
-      const block = settings.hooks.PreToolUse.find(
+      const raw = readFileSync(path.resolve(repoRoot, rel), 'utf-8');
+      expect(raw, `${rel} should not reference the guard`).not.toContain('token-budget-guard.sh');
+      // The other two hooks on that matcher must survive the removal.
+      const block = JSON.parse(raw).hooks.PreToolUse.find(
         (b) => b.matcher === 'Read|Grep|Glob|Edit|Write|MultiEdit',
       );
       expect(block).toBeDefined();
-      expect(block.hooks.some((h) => h.command.includes('token-budget-guard.sh'))).toBe(true);
+      expect(block.hooks.some((h) => h.command.includes('governance-file-guard.sh'))).toBe(true);
+      expect(block.hooks.some((h) => h.command.includes('pre-secret-guard.sh'))).toBe(true);
     }
   });
 
-  // The hook reads transcript_path with jq or python3 and fails open without
-  // either; on such a machine there is nothing to assert about warn/block.
-  const hookCanParse = spawnSync('bash', ['-c', 'command -v jq >/dev/null 2>&1 || python3 -c "import json" >/dev/null 2>&1']).status === 0;
-
-  it.skipIf(!hookCanParse)('warns under the block threshold and blocks over it, verified by actually running the hook', () => {
-    const hookPath = path.resolve(repoRoot, '.claude/hooks/token-budget-guard.sh');
-    const tmpTranscript = path.join(os.tmpdir(), `token-budget-test-${Date.now()}.jsonl`);
-
-    try {
-      // ~350K est-tokens (chars/4) — warn zone, must not block.
-      writeFileSync(tmpTranscript, 'x'.repeat(1_400_000));
-      const warnResult = spawnSync('bash', [hookPath], {
-        input: JSON.stringify({ tool_name: 'Read', transcript_path: tmpTranscript }),
-        encoding: 'utf-8',
-      });
-      expect(warnResult.status).toBe(0);
-      expect(warnResult.stderr).toMatch(/WARN/);
-
-      // ~550K est-tokens — block zone.
-      writeFileSync(tmpTranscript, 'x'.repeat(2_200_000));
-      const blockResult = spawnSync('bash', [hookPath], {
-        input: JSON.stringify({ tool_name: 'Read', transcript_path: tmpTranscript }),
-        encoding: 'utf-8',
-      });
-      expect(blockResult.status).toBe(2);
-      expect(blockResult.stderr).toMatch(/BLOCK/);
-
-      // Same block-zone transcript, but WARN_ONLY set — must not block.
-      const overrideResult = spawnSync('bash', [hookPath], {
-        input: JSON.stringify({ tool_name: 'Read', transcript_path: tmpTranscript }),
-        encoding: 'utf-8',
-        env: { ...process.env, ECC_TOKEN_BUDGET_WARN_ONLY: '1' },
-      });
-      expect(overrideResult.status).toBe(0);
-    } finally {
-      rmSync(tmpTranscript, { force: true });
-    }
-  });
-
-  it('fails open on a missing transcript', () => {
-    const hookPath = path.resolve(repoRoot, '.claude/hooks/token-budget-guard.sh');
-    const result = spawnSync('bash', [hookPath], {
-      input: JSON.stringify({ tool_name: 'Read', transcript_path: '/tmp/does-not-exist-token-budget-test.jsonl' }),
-      encoding: 'utf-8',
-    });
-    expect(result.status).toBe(0);
+  it('is retired so `ais update` removes it from existing installs', () => {
+    expect(RETIRED_SETTINGS.hooks).toContain('PreToolUse .claude/hooks/token-budget-guard.sh');
   });
 });
 
