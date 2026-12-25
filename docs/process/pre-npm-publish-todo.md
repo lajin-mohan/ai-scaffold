@@ -93,6 +93,7 @@ files planned, 0.19.0 → 0.20.0.
 | **109** | Test-quality guidance (fault-detection checks for critical logic). Its acceptance target on `feature-discount` is set from the valid 0.21.0 baseline, not from the withdrawn smoke finding (2026-11-20) |
 | **98** rest, **104** core | Runtime evidence for Claude Code and Codex: each tool's hooks and skills probed in a packed project, with tool version, OS and date recorded; doctor reports that evidence with its age |
 | 99 | Pilot re-run on Claude Code and Codex; scale up only if the maintainer agrees after seeing usage |
+| **116** (proposed 2026-12-23, awaiting approval) | `/ais-handoff`: one short, checked brief that a new session, another tool or a colleague can continue from. Built from the item 104 skill source, after a split-session evaluation task shows it beats a plain "summarise this" prompt. Replaces three partial mechanisms. Ticket: `tasks/todo/116-handoff.md` |
 
 Team-ready bar (replaces the 2026-11-10 list): items 2–6 of that list stand;
 item 1 reads "on Windows and Linux" (WSL when a maintainer has a Linux distro
