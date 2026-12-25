@@ -999,9 +999,12 @@ the packed tarball.
   - *(S)*
 - **83. Remove dead components, repointing references first** (item 69's
   ordering).
-  - The 4 UX aliases, `roles/`, unwired `jira-sync.py` and `notify-review.py`,
-    `token-budget-guard.sh` (it measures transcript size, then blocks Read and
-    Edit) and `pre-write-fact-check.sh`.
+  - `token-budget-guard.sh` **done** (2026-12-25): removed from root and all
+    five profiles, retired through `ais update`, and the Windows CI failure it
+    caused at `aa1933f` cleared. It measured transcript bytes, which only grow,
+    so a long session blocked Read and Edit for good.
+  - Open: the 4 UX aliases, `roles/`, unwired `jira-sync.py` and
+    `notify-review.py`, and `pre-write-fact-check.sh`.
   - Also `pre-bash-quality-gate.sh` (repeats the installed git pre-commit
     hook); `post-write-console-warn.sh` becomes a lint rule;
     `governance-file-guard.sh` becomes `permissions.ask` on governance edits.

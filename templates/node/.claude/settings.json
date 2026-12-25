@@ -101,11 +101,6 @@
             "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-secret-guard.sh\"",
             "timeout": 15,
             "onFailure": "block"
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/token-budget-guard.sh\"",
-            "timeout": 5
           }
         ]
       },

@@ -43,6 +43,22 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
   `.github/workflows/`; `controls.md` and the branching rules say how to
   activate it and require **Verify**.
 
+### Removed
+- **`token-budget-guard.sh` (item 83).** It estimated session tokens as the
+  transcript file's bytes ÷ 4 and blocked `Read`, `Grep`, `Glob`, `Edit`,
+  `Write` and `MultiEdit` above 500K. The transcript is the session's whole
+  append-only history and **compaction does not shrink it**, so the estimate
+  only ever rose: a long session blocked those tools permanently, and the
+  `/compact` the block message advised could not clear it. Measured in a real
+  session: a 33 MB transcript read as 8.26M est-tokens, about 16× the context
+  actually in use. `Bash` was never on the matcher, so a shell `cat` always
+  bypassed it — the control blocked the observable read and allowed the opaque
+  one. **No replacement:** no documented hook input reports context fill
+  (`context_window` gives the window's size, not its usage), so the hook was
+  removed rather than retuned. `ais update` removes it from existing installs
+  and leaves the other two hooks on that matcher in place. The advisory 300K
+  guidance in `token-usage-rules.md` is unchanged.
+
 ### Fixed
 - `.ai-scaffold/controls.md` no longer claims generated projects run a CI
   workflow with lint, audit, gitleaks and Semgrep. No profile ships an active
