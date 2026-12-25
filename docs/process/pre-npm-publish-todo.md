@@ -107,7 +107,9 @@ there); native adapters are in the bar for **Codex only**.
 - **Separate decision, not scheduled:** deny rules for `.netrc`,
   `.git-credentials`, `.docker/config.json` and `.kube/config`.
 - The picomatch audit exception (`scripts/audit-exceptions.json`) has
-  `reviewBy` 2026-12-18; renew or remove it before then.
+  `reviewBy` 2026-12-18. GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18, so
+  the gate only prints a "no longer matches" notice after that date and cannot
+  fail; remove the exception as cleanup (2026-12-15).
 
 ### Later (order to be set after 0.22.0)
 
@@ -121,12 +123,17 @@ Evidence: [effectiveness review 2026-12-14](effectiveness-review-2026-12-14.md).
 The approved order above is unchanged until accepted; no ticket status changes.
 
 1. **Release 0.21.0 now** with rows 1–2 as they stand on `dev` (#197–#202),
-   row 5, and the picomatch exception. `npm audit --omit=dev` reported 0 on
-   2026-12-14, so the exception is likely removable before its 2026-12-18 review.
+   row 5, and removal of the picomatch exception. The advisory was withdrawn on
+   2026-11-18, so the 2026-12-18 review date cannot fail CI; removal is cleanup,
+   not a deadline (corrected 2026-12-15).
 2. **Locate the overhead, then cut it.** On the 0.20.1 baseline the full scaffold
    used 2.3–3.9× native input at an equal pass rate (n=2). Split it with
    `/context` per setup, then do row 3 (lean core) together with item 90's cut
-   of the default agents, commands and skills.
+   of the default agents, commands and skills. **First decide the Claude Code
+   version** (added 2026-12-15): the baseline was recorded on 2.1.328 and
+   threshold T6 makes `--compare` refuse a different version. Either keep eval
+   shells on 2.1.328, or re-baseline on the current version before row 3.
+   Acceptance adds: `--compare` accepts the runs.
 3. **Add 2 evaluation tasks where governance should help**, thresholds written
    first. The current two tasks can show only cost.
 4. **Codex parity:** item 104 skills in `.agents/skills`, plus `stop-verify` as
