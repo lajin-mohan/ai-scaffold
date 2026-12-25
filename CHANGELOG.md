@@ -13,6 +13,8 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-25
+
 ### Added
 - **Every profile ships a default `scripts/verify` (item 87).** It is the one
   check contract: the pre-commit hook already runs it in place of the stack's
