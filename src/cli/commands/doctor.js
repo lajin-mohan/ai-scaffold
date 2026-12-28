@@ -23,6 +23,11 @@ import {
   unavailableRemoteChecks,
 } from '../core/governance-checks.js';
 import { checkClaudeCodeVersion } from '../core/claude-version.js';
+import { checkProjectContent } from '../core/project-content.js';
+import { checkVerifyScript } from '../core/verify-script.js';
+
+const MEMORY_REL = '.claude/MEMORY.md';
+const SETTINGS_REL = '.claude/settings-overrides.json';
 
 /** NFR-01: ONE wall-clock deadline for the whole run, not one per call. */
 const REMOTE_BUDGET_MS = 10_000;
@@ -85,8 +90,7 @@ export async function runDiagnostics(target, options = {}) {
   const scaffoldFile = path.join(target, '.ai-scaffold.json');
   const scaffoldDir = path.join(target, '.ai-scaffold');
   const claudDir = path.join(target, '.claude');
-  const memoryFile = path.join(target, '.claude', 'MEMORY.md');
-  const settingsFile = path.join(target, '.claude', 'settings-overrides.json');
+  const settingsFile = path.join(target, SETTINGS_REL);
   const contextFile = path.join(scaffoldDir, 'context.md');
 
   // 1. Scaffold file present
@@ -105,21 +109,9 @@ export async function runDiagnostics(target, options = {}) {
     message: '.claude/ directory not found.',
   });
 
-  // 3. .claude/MEMORY.md present
-  checks.push({
-    name: 'Project memory (.claude/MEMORY.md)',
-    passed: await fs.pathExists(memoryFile),
-    severity: 'high',
-    message: 'Project memory file not found.',
-  });
-
-  // 4. .claude/settings-overrides.json present
-  checks.push({
-    name: 'Settings overrides (.claude/settings-overrides.json)',
-    passed: await fs.pathExists(settingsFile),
-    severity: 'high',
-    message: 'Settings overrides file not found.',
-  });
+  // 3–4. Local per-checkout files (gitignored), present or explainably absent.
+  checks.push(await localFileCheck(target, MEMORY_REL, 'Project memory (.claude/MEMORY.md)'));
+  checks.push(await localFileCheck(target, SETTINGS_REL, 'Settings overrides (.claude/settings-overrides.json)'));
 
   // 5. Validate .ai-scaffold.json structure
   let manifestValid = false;
@@ -155,6 +147,7 @@ export async function runDiagnostics(target, options = {}) {
     passed: integrity.modified.length === 0,
     severity: 'medium',
     message: integrity.modified.length > 0 ? `Modified: ${integrity.modified.slice(0, 10).join(', ')}` : undefined,
+    note: coreFileNote(integrity.modified),
   });
 
   // FR-31: an update left the new version beside an edited file to merge.
@@ -198,15 +191,7 @@ export async function runDiagnostics(target, options = {}) {
     message: '.ai-scaffold/context.md not found.',
   });
 
-  const invalidContextFields = await findInvalidContextFields(manifestData, settingsFile);
-  checks.push({
-    name: 'Setup context values are meaningful',
-    passed: invalidContextFields.length === 0,
-    severity: 'medium',
-    message: invalidContextFields.length > 0
-      ? `Invalid setup values found: ${invalidContextFields.join(', ')}`
-      : undefined,
-  });
+  checks.push(setupContextCheck(await findInvalidContextFields(manifestData, settingsFile)));
 
   // 7. Check .git/ directory
   checks.push({
@@ -224,6 +209,9 @@ export async function runDiagnostics(target, options = {}) {
   // typecheck/build commands cannot satisfy the verification mandate.
   checks.push(checkVerificationConfigured(manifestData));
 
+  // Item 87: scripts/verify exists and is configured. Read, never run.
+  checks.push(await checkVerifyScript(target));
+
   // 10. Governance skeleton — files the shipped CLAUDE.md workflow references.
   checks.push(await checkGovernanceSkeleton(target));
 
@@ -233,6 +221,9 @@ export async function runDiagnostics(target, options = {}) {
 
   // 12. C-05 — the commit-msg hook that rejects AI attribution trailers.
   checks.push(await checkCommitMsgHook(target));
+
+  // Item 112: PROJECT.md is loaded, and claudeMdExcludes leaves the floor alone.
+  checks.push(...(await checkProjectContent(target, { homeDir: options.homeDir })));
 
   // 13. Item 97 D5 — the security hooks block on failure only from Claude Code
   // 2.1.295. Shown only when Claude Code is installed: other agents get no line.
@@ -340,42 +331,73 @@ async function gatherRequiredChecks({ repo, report, cwd, budget }) {
 }
 
 async function findInvalidContextFields(manifestData, settingsFile) {
-  const invalid = [];
-  const manifestChecks = [
-    ['.ai-scaffold.json project.kind', manifestData?.project?.kind],
-    ['.ai-scaffold.json project.lifecycleStage', manifestData?.project?.lifecycleStage],
-    ['.ai-scaffold.json stack.frontend', manifestData?.stack?.frontend],
-    ['.ai-scaffold.json risk.dataSensitivity', manifestData?.risk?.dataSensitivity],
-    ['.ai-scaffold.json profile', manifestData?.profile],
-  ];
-
-  for (const [name, value] of manifestChecks) {
-    if (typeof value === 'number') {
-      invalid.push(name);
-    }
-  }
-
   let settingsData = null;
-  if (await fs.pathExists(settingsFile)) {
+  const settingsPresent = await fs.pathExists(settingsFile);
+  if (settingsPresent) {
     try {
       settingsData = await fs.readJson(settingsFile);
-      const settingsChecks = [
-        ['settings project.type', settingsData?.project?.type],
-        ['settings project.lifecycleStage', settingsData?.project?.lifecycleStage],
-        ['settings techStack.frontend', settingsData?.techStack?.frontend],
-        ['settings project.dataSensitivity', settingsData?.project?.dataSensitivity],
-      ];
-      for (const [name, value] of settingsChecks) {
-        if (typeof value === 'number') {
-          invalid.push(name);
-        }
-      }
     } catch {
       // The existing settings-valid check reports corrupt JSON separately.
     }
   }
+  const invalid = [...new Set(validateManifestContext(manifestData ?? {}, settingsData))];
+  return { invalid, settingsPresent };
+}
 
-  return [...new Set([...invalid, ...validateManifestContext(manifestData ?? {}, settingsData)])];
+// The settings file is local to each checkout, so a pass without it covers the
+// manifest only; saying so keeps two machines' results explainable.
+function setupContextCheck({ invalid, settingsPresent }) {
+  return {
+    name: 'Setup context values are meaningful',
+    passed: invalid.length === 0,
+    severity: 'medium',
+    message: invalid.length > 0 ? `Invalid setup values found: ${invalid.join('; ')}` : undefined,
+    note: settingsPresent
+      ? undefined
+      : `${SETTINGS_REL} is not in this checkout, so only .ai-scaffold.json values were checked.`,
+  };
+}
+
+// MEMORY.md and settings-overrides.json are generated per checkout and listed
+// in .gitignore, so a fresh clone or a git worktree never has them. Their
+// absence there is unverifiable local state, not a broken install.
+async function localFileCheck(target, rel, name) {
+  const present = await fs.pathExists(path.join(target, rel));
+  if (present) return { name, passed: true, severity: 'high' };
+  if (await listedInGitignore(target, rel)) {
+    return {
+      name,
+      severity: 'high',
+      state: 'unavailable',
+      verifiedBy: 'filesystem',
+      reason: LOCAL_REASONS.LOCAL_FILE_ABSENT,
+      remedy: `${rel} is listed in .gitignore, so a fresh clone or git worktree does not have it. Copy it from your main checkout.`,
+    };
+  }
+  return { name, passed: false, severity: 'high', message: `${rel} not found.` };
+}
+
+async function listedInGitignore(target, rel) {
+  let text;
+  try {
+    text = await fs.readFile(path.join(target, '.gitignore'), 'utf-8');
+  } catch {
+    return false;
+  }
+  return text.split(/\r?\n/).some((line) => {
+    const entry = line.trim();
+    return entry === rel || entry === `/${rel}`;
+  });
+}
+
+// Item 112: project content written into a core file is overwritten or left
+// stale by updates; PROJECT.md is where it survives. A note, so the
+// "Modified: a, b" message stays a plain list for scripts that parse it.
+const CORE_FILES = ['CLAUDE.md', 'AGENTS.md', 'constitution.md'];
+
+function coreFileNote(modified) {
+  if (!modified.some((rel) => CORE_FILES.includes(rel))) return undefined;
+  return 'Move project content from core files into PROJECT.md, which updates never change.';
 }
 
 async function findManagedFileIssues(target, manifestData) {

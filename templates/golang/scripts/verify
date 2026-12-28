@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# scripts/verify — the checks every change must pass before it is shared.
+#
+# The pre-commit hook runs this in place of the stack's test step, and agents
+# run it before calling work done. Edit it to fit this project in a reviewed
+# commit; `ais update` never overwrites it.
+#
+# Exit codes: 0 passed, 1 a check failed, 2 not configured,
+#             127 a required tool is not installed.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+need() {
+  command -v "$1" >/dev/null 2>&1 && return 0
+  echo "verify: '$1' is not installed. $2" >&2
+  exit 127
+}
+
+# A failing check exits 1 whatever its own code, so 2 and 127 stay unambiguous.
+run() { "$@" || exit 1; }
+
+need go "Install Go."
+run go vet ./...
+run go test ./...

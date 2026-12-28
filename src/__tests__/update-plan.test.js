@@ -23,6 +23,10 @@ describe('managedAction: HLD §4 rows', () => {
   const R = recordFor('old\n');
   it.each([
     ['1 unchanged', { current: B('new\n'), record: R, render: B('new\n') }, 'unchanged'],
+    ['1 unchanged (CRLF checkout of the render)', { current: B('new\r\n'), record: R, render: B('new\n') }, 'unchanged'],
+    ['1 unchanged (LF checkout of a CRLF render)', { current: B('new\n'), record: R, render: B('new\r\n') }, 'unchanged'],
+    ['1 unchanged (unrecorded CRLF checkout)', { current: B('new\r\n'), record: undefined, render: B('new\n') }, 'unchanged'],
+    ['3 conflict (lone CR is content, not a line ending)', { current: B('new\r\r\n'), record: R, render: B('new\r\n') }, 'conflict'],
     ['2 replace', { current: B('old\n'), record: R, render: B('new\n') }, 'replace'],
     ['2 replace (CRLF checkout)', { current: B('old\r\n'), record: R, render: B('new\n') }, 'replace'],
     ['3 conflict', { current: B('edited\n'), record: R, render: B('new\n') }, 'conflict'],
@@ -131,10 +135,36 @@ describe('buildUpdatePlan on generated projects', { timeout: 60_000 }, () => {
       ],
     }));
     expect(by('CLAUDE.md')).toMatchObject({ action: 'conflict', reason: 'edited' });
-    expect(by('AGENTS.md').action).toBe('replace');
+    // Same text, CRLF line endings: nothing to update (0.20.1, Engyne issue 3).
+    expect(by('AGENTS.md').action).toBe('unchanged');
     expect(by('constitution.md').action).toBe('user-deleted');
     expect(by(fakeOld).action).toBe('remove');
     expect(by('.claude/settings.local.example.json').action).toBe('unchanged');
+  });
+
+  it('item 112: PROJECT.md is added only when missing and never read once present', async () => {
+    const target = await install('project-md');
+    expect(await fs.readFile(path.join(target, 'PROJECT.md'), 'utf-8')).toMatch(/^# .+ — project context/);
+    await fs.writeFile(path.join(target, 'PROJECT.md'), '# Hand-made\n');
+    const present = await preview(target);
+    expect(present.by('PROJECT.md')).toMatchObject({ class: 'seeded', action: 'skip-seeded' });
+    expect(present.reads).not.toContain('PROJECT.md');
+
+    await fs.remove(path.join(target, 'PROJECT.md'));
+    expect((await preview(target)).by('PROJECT.md')).toMatchObject({ class: 'seeded', action: 'add' });
+  });
+
+  it('item 112: never lists .claude/rules/project/**, even with a legacy managed record', async () => {
+    const target = await install('project-rules');
+    const rel = '.claude/rules/project/team.md';
+    await fs.outputFile(path.join(target, rel), '# Team rule\n');
+    const { plan, reads } = await preview(target, (m) => ({
+      ...m,
+      managedFiles: [...m.managedFiles, { path: rel, class: 'managed', ...recordFor('# Old rule\n') }],
+    }));
+    expect(plan.entries.filter((e) => e.path.startsWith('.claude/rules/project/'))).toEqual([]);
+    expect(reads.filter((r) => r.startsWith('.claude/rules/project/'))).toEqual([]);
+    expect(await fs.readFile(path.join(target, rel), 'utf-8')).toBe('# Team rule\n');
   });
 
   it('init: the adopter CLAUDE.md is unowned and never read', async () => {

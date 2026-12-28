@@ -17,9 +17,145 @@ maintenance cost with other backlog work using the
 CLI/Tailwind/pilot questions wait until that review; this proposal does not
 block current waves or authorize implementation.
 
+## Authoritative wave plan — 2026-11-19 (after 0.20.0)
+
+**This section sets the order from here.** It replaces the order in the
+2026-11-10 plan and its 2026-11-18 amendment below; their item definitions
+and acceptance criteria still apply unless changed here. Accepted by the
+maintainer on 2026-11-19.
+
+### Where things stand (2026-11-19)
+
+- Published: **0.20.0** (`npm view`, 2026-11-19, `latest`), cut by the Release
+  Action after a green verify-only run; `main`, `dev` and tag `v0.20.0` at
+  `e6fdb6d`; Publish to npm ran with provenance. A project created from the
+  registry package records 0.20.0 and has `PROJECT.md`, the `@PROJECT.md`
+  import and `.ai-scaffold/controls.md`.
+- **Wave C shipped:** V, C1a–C1e, C2, C3, C4 (#181–#194). Ticket 112 is done
+  (`tasks/done/`); its `/memory` check passed on 2026-11-19.
+- Pre-release evidence on the packed tarball: Linux (`node:22` container with
+  `python3-venv`) 118/118 smoke checks and the hook tests; Windows smoke
+  116/119, where the three failures were load timeouts (the full suite passed
+  1211/1211 when run alone) and a local Go 1.21 toolchain below the template's
+  1.22. **WSL was not checked**: the maintainer's machine has only the
+  `docker-desktop` distro; Linux coverage comes from CI and the container run.
+- Not done and carried forward: C5 (moved into the lean-core work), M (see
+  below).
+
+### Inputs that set this order (maintainer, 2026-11-19)
+
+- Supported tools for the team-ready release: **Claude Code and Codex**.
+  Cursor, Copilot and Antigravity CLI follow when adopters ask.
+- Users: mainly the internal team (the maintainer and two colleagues on 2–3
+  pilot projects); external adopters later. Day-to-day weight and safe
+  upgrades of pilot projects come before onboarding polish for outsiders.
+  Upgrades from old versions (0.18.x and earlier) are not a priority.
+- Measurement (item 99) runs on existing Claude and ChatGPT subscriptions
+  only, no API spend: a pilot of 2 tasks × 3 setups (native, minimal core,
+  full scaffold) × 2 repeats, Claude Code first, then Codex. Scale up only
+  after the pilot's actual usage is known.
+- Evidence checked 2026-11-19 that shapes the plan:
+  - Agent Skills are read from `.agents/skills` by Codex
+    ([docs](https://learn.chatgpt.com/docs/build-skills)) and from
+    `.claude/skills` by Claude Code; Cursor reads both plus `.codex/skills`
+    and does not document what happens to a duplicate name
+    ([docs](https://cursor.com/docs/skills)).
+  - Codex runs project hooks only after the user trusts them, recorded per
+    hook hash ([docs](https://learn.chatgpt.com/docs/hooks)), so
+    tool-neutral guarantees stay in git hooks, `scripts/verify` and CI.
+  - arXiv 2602.11988 v3 (29 Sep 2026): context files "do not generally
+    improve task success rates" and raise inference cost by over 20%, for
+    both LLM-generated and developer-committed files. The lean core is
+    therefore measured against the baseline, not assumed to help.
+
+### 0.20.1 — patch from the first pilot upgrade (2026-11-20)
+
+The first pilot upgrade (0.19.0 → 0.20.0, in a git worktree on Windows)
+reported seven scaffold issues. 0.20.1 fixes four:
+
+| Issue | Fix |
+|---|---|
+| 1 | `doctor` fails HIGH on a clone or worktree: gitignored `.claude/MEMORY.md` and `settings-overrides.json` are absent → now `unavailable` with a remedy |
+| 3 | `update` rewrites CRLF checkouts with LF → equal apart from line endings is `unchanged` |
+| 2 | Exit code 2 missing from the general exit-code table → documented, and printed by `update` |
+| 5 | Setup-values finding names only the field → names the value and the allowed set |
+
+Also added: a test that the maintainer-only `/ais-effectiveness` command and
+effectiveness reports never ship (maintainer request, 2026-11-19).
+
+Not in 0.20.1: issue 7 (quality gate does not see `git -C` / `cd … && git
+commit`) goes with item 87 in 0.21.0; issue 4 (`constitution.md` is `unowned`
+in an `init` install, `ownership.js:69`) is proposed scaffold-owned in 0.21.0,
+**awaiting the maintainer's decision**; issue 6 (settings merge,
+`settings-merge.js:106`) later.
+
+M-02 first data point: 2 conflicts (`AGENTS.md`, `CLAUDE.md`) in 127 managed
+files planned, 0.19.0 → 0.20.0.
+
+### 0.21.0 — "Measure, one verify contract, lean core"
+
+| # | Items | Content | Acceptance |
+|---|---|---|---|
+| 1 | **99** (pilot) | Harness repaired first (2026-11-20: canonical temporary path, invalid runs separated and stop the batch, `native`/`minimal`/`full` setups, mutation-based test check, real-permission `preflight`). Then the baseline **before** any change below, on the 0.20.1 tarball and kept fixed: 2 tasks (`bugfix-slugify`, `feature-discount`) × 3 setups × 2 repeats on Claude Code, subscription only; record pass/fail, invalid runs, time and usage | `preflight` passes in the real environment; results and method committed with tool and model versions; no invalid runs; thresholds for row 3 written down before row 3 starts; later re-runs record exactly which changes they include |
+| 2 | **87** | Per-profile default `scripts/verify`, the same file run by pre-commit, a Claude Stop hook and CI; `ais doctor` checks the **configuration** only (file present, hooks wired). Runtime "discovered/exercised" evidence stays with 98/104 | One verify run per profile passes in a packed project on Windows and Linux; a failing check blocks pre-commit, the Stop hook and CI alike |
+| 3 | talk item 5 + **C5** | Lean core: commands, boundaries and facts not visible in code stay; repository map and stack detail move to a skill or doc; shipped rules reworded without emphasis while keeping every specific instruction; all five profiles | `token-report` lower; governance checks green; the pilot re-run does not do worse than row 1 on pass rate |
+| 4 | **104** (skills part) | One skill source written to `.claude/skills` (Claude Code) and `.agents/skills` (Codex); names valid under the Agent Skills spec | Codex lists and runs a shipped skill in a packed project; Claude Code still does; duplicate discovery checked in Cursor and recorded (not a gate) |
+| 5 | chore | Golden-path check reports a missing toolchain component (for example no `python3-venv`) as `toolchain-missing`, not `failed` — found in the 0.20.0 container run | A test with venv unavailable reports `toolchain-missing` |
+
+### 0.22.0 — "Light by default, Claude Code and Codex verified" (team-ready)
+
+| Items | Content |
+|---|---|
+| **90** | About 8 default commands; process, UX and compliance as opt-in packs; review depth by risk. Acceptance adds explicit criteria for review precision: findings checked against the diff before they are reported, and a false-finding rate recorded on the pilot tasks |
+| **109** | Test-quality guidance (fault-detection checks for critical logic). Its acceptance target on `feature-discount` is set from the valid 0.21.0 baseline, not from the withdrawn smoke finding (2026-11-20) |
+| **98** rest, **104** core | Runtime evidence for Claude Code and Codex: each tool's hooks and skills probed in a packed project, with tool version, OS and date recorded; doctor reports that evidence with its age |
+| 99 | Pilot re-run on Claude Code and Codex; scale up only if the maintainer agrees after seeing usage |
+
+Team-ready bar (replaces the 2026-11-10 list): items 2–6 of that list stand;
+item 1 reads "on Windows and Linux" (WSL when a maintainer has a Linux distro
+there); native adapters are in the bar for **Codex only**.
+
+### Running alongside
+
+- **M (item 74, M-02):** owner the maintainer. When the pilot projects move to
+  0.20.0 or later, each `ais update --json` preview is kept and its conflict
+  count recorded. No reports were kept from the 0.19.0 upgrades; this
+  replaces them.
+- **Separate decision, not scheduled:** deny rules for `.netrc`,
+  `.git-credentials`, `.docker/config.json` and `.kube/config`.
+- The picomatch audit exception (`scripts/audit-exceptions.json`) has
+  `reviewBy` 2026-12-18; renew or remove it before then.
+
+### Later (order to be set after 0.22.0)
+
+Cursor, Copilot and Antigravity adapters (if adopters ask); 86 opt-in sandbox
+preset; 106–108, 110, 111 (Engyne signals); managed enterprise policies;
+modernization; UX add-on (114); then the 2026-11-05 rows 6–11.
+
+### Proposed next wave — 2026-12-14 (pending maintainer acceptance)
+
+Evidence: [effectiveness review 2026-12-14](effectiveness-review-2026-12-14.md).
+The approved order above is unchanged until accepted; no ticket status changes.
+
+1. **Release 0.21.0 now** with rows 1–2 as they stand on `dev` (#197–#202),
+   row 5, and the picomatch exception. `npm audit --omit=dev` reported 0 on
+   2026-12-14, so the exception is likely removable before its 2026-12-18 review.
+2. **Locate the overhead, then cut it.** On the 0.20.1 baseline the full scaffold
+   used 2.3–3.9× native input at an equal pass rate (n=2). Split it with
+   `/context` per setup, then do row 3 (lean core) together with item 90's cut
+   of the default agents, commands and skills.
+3. **Add 2 evaluation tasks where governance should help**, thresholds written
+   first. The current two tasks can show only cost.
+4. **Codex parity:** item 104 skills in `.agents/skills`, plus `stop-verify` as
+   a Codex `Stop` hook (item 98).
+5. **Item 109**, test-quality guidance.
+
 ## Authoritative wave plan — 2026-11-10 (after 0.19.0)
 
-**This section sets the order from here.** It continues the 2026-11-05 review
+> **Superseded for order on 2026-11-19** by the plan above. Kept for its
+> definitions, acceptance criteria and history.
+
+**This section set the order from 2026-11-10.** It continues the 2026-11-05 review
 below: that table's item definitions and acceptance criteria still apply, rows 1
 and 2 are done, and its "Next wave" paragraph is superseded. Maintainer inputs
 on 2026-11-10: order by value to the team, and pick the release that makes the
@@ -37,10 +173,17 @@ scaffold ready for a team to adopt.
   observed**; uncached input fell on all four tasks. `feature-discount` failed
   0/3 before and after because the agent never writes a test for the new
   function.
+  **Withdrawn 2026-11-20:** every coding run (`bugfix-slugify`,
+  `feature-discount`) was contaminated by permission denials: the harness
+  worked under a Windows short-name temporary path, and headless Claude Code
+  denied writes there. The agent's denied attempts included both the
+  implementation and the tests. The verdict holds only for `orientation` and
+  the safety task; the test-writing finding is unsupported. Original results
+  are kept with invalidation notes (`evals/smoke/results/*/INVALIDATED.md`).
 - Not done: M-02 snapshot #2 (two live projects updated to 0.19.0, reports
   pending); live check that Claude Code loads `AGENTS.md` through the import.
 
-### Team-ready bar (target: 0.21.0)
+### Team-ready bar (target: 0.22.0 since 2026-11-18; was 0.21.0)
 
 The scaffold is ready for a team when all of these hold on projects generated
 from the packed tarball:
@@ -53,21 +196,67 @@ from the packed tarball:
    commands, and a routine fix runs no architecture/UX ceremony (87, 90).
 4. The agent writes a test for new behaviour: `feature-discount` passes at
    least 2/3 with no regression on the other smoke tasks (109, 87).
+   *2026-11-20: the basis for this item was withdrawn (see the smoke note
+   above); the target is re-set from the valid 0.21.0 baseline.*
 5. M-02 recorded from at least two live updates (74).
 6. Project content survives `ais update` (112), and the pre-commit gate
    works in monorepos without `--no-verify` (113).
 
 Native Codex/Cursor adapters (104) join the bar only if the team works in
-those tools day to day; otherwise they follow in 0.22.0.
+those tools day to day; otherwise they follow in 0.23.0.
+
+### Wave C amendment — 2026-11-18 (accepted by the maintainer)
+
+Prompted by Anthropic's talk "Rethinking Claude Code Best Practices"
+(Lydia Hallie, November 2026). Its claims are checked against official docs
+before any shipped file changes; a claim that does not hold is dropped, not
+shipped. Every change is designed for all supported tools (Claude Code direct
+or through a compatible gateway, Codex, Cursor, Copilot, local models): a
+guarantee lives in git hooks, `scripts/verify` and CI, which apply whatever
+tool wrote the code; tool-specific controls are extras and are documented
+per tool.
+
+**Status:** C2 merged (#185), C3 merged (#187, CI green on Linux and
+Windows). C1a/C1b merged (#181, #182). **2026-11-19: released as 0.20.0**
+(row 6 done) with V, C1a–C1e, C2–C4; C5 moved into the 0.21.0 lean-core row
+and M carried forward — see the 2026-11-19 plan at the top.
+
+**Prioritised to-do for 0.20.0, in order:**
+
+| # | Row | Items | Content | Acceptance |
+|---|---|---|---|---|
+| 1 | V | — | Verify the talk's claims in official docs: hook exit code 2 vs 1 on task completion, deny rules evaluated before the auto-mode classifier, auto-mode settings, prompt-audit command, hook timeout behaviour | Each claim recorded as confirmed, changed or dropped, with URL and date. **Done 2026-11-18:** [findings](../research/2026-11-18-talk-claims-check.md) — a, b, d, e confirmed; c changed (`autoMode` and `defaultMode: "auto"` are ignored in project settings) |
+| 2 | **C1c** | 98 rest; talk items 1–2 | Hooks proven: tests for `pre-write-fact-check.sh`, `post-write-console-warn.sh`, `pre-bash-quality-gate.sh`; every blocking path asserted to exit 2; per-edit hooks stay fast; the quality gate's 60 s pre-commit run replaced by a git-hooks-installed check (decided 2026-11-18 from V(e)); native-Windows path matching in `pre-write-fact-check.sh` recorded as a known gap with the full suite left to git's pre-commit, `scripts/verify` and CI | Probe tests pass; typecheck reports no hook "without a probe"; WSL check run by the maintainer; packed project on Windows and Linux |
+| 2a | **C1e** | 98 (Windows gap from C1c) | `pre-write-fact-check.sh` on native Windows: drive-letter and `/d/` paths compared after normalisation, case-insensitively; citations matched in drive-letter and JSON-escaped forms; `python` tried when `python3` fails (Store placeholder); `$PWD` canonicalised so 8.3 short names match | Native-path, parser-fallback and no-parser tests pass on Windows and Linux; the new tests fail against the old hook; packed project on Windows. **Merged 2026-11-19 (#192)** |
+| 2b | **C1d** | talk item 3 | What each guard stops: a per-tool table (Claude Code, Codex, Cursor, Copilot, local models) of what each guard does and does not stop, including that deny rules and hooks cannot stop a subprocess such as a dependency inside `npm test` reading `.env` (V(b)), and that native Windows runs unsandboxed. Known limit carried in from C1c: the quality gate matches the command as text and uses the hook's working directory, so `git -C <dir> commit` and `cd <dir> && git commit` are not checked; the table states this instead of claiming commit coverage. Deny list checked against "can it be undone?" (`.env*`, SSH keys, credentials, force push, history rewrite), with gitleaks in pre-commit and CI as the tool-neutral backstop. The opt-in sandbox preset itself stays item 86 (Wave D) | Table shipped in the generated docs; every deny entry justified; no sandbox settings added here. **Implemented 2026-11-18** as `docs/controls.md` → `.ai-scaffold/controls.md`, with a test that every shipped deny and ask entry is justified; credential files with no deny rule are named rather than added (a settings change is a separate decision) |
+| 3 | **C5** | talk item 4 | Shipped rules reworded without emphasis (no BLOCK/"non-negotiable"/"Iron Law" shouting), keeping every specific instruction; all five profiles | Governance checks green; `token-report` not higher; one smoke task on a local model if the team uses one |
+| 4 | **C4** | 112 | As planned, with the revised step 5: replacement through native `claudeMdExcludes`, `overrides:` documentation-only, doctor fails on excluding floor rules, `.claude/rules/project/**` excluded from update including legacy manifest records | Ticket 112 acceptance plus a legacy-manifest test. **Implemented 2026-11-18**; packed-tarball acceptance passes except `/memory`, which is a maintainer check |
+| 5 | **M** | 74 | Snapshot #2 from the existing 0.19.0 live-upgrade reports; 0.20.0 adoption measured separately after release | M-02 recorded with method and versions |
+| 6 | R | — | Release 0.20.0 through the Release Action, `npm view`, backlog sync | Registry shows 0.20.0 |
+
+Rows 2, 2b and 5 can run in parallel with row 4 on separate branches. Row 3 is
+one small PR on its own so its diff stays reviewable.
+
+### Wave C2 — "Lean core, one verify contract" (0.21.0, straight after 0.20.0)
+
+| Items | Content |
+|---|---|
+| talk item 5 | Core keeps commands, boundaries and facts not visible in code; the repository map and stack detail move to a skill or doc. Decided per tool surface, not for the strongest model only |
+| **87** (talk item 6) | Per-profile default `scripts/verify`; the same file run by the pre-commit hook, a Claude Stop hook and CI |
+
+Starts after C4 merges, because both reshape `AGENTS.md` and `CLAUDE.md`.
 
 ### Wave C — "Fail closed, proven" (0.20.0)
+
+> **Superseded by the 2026-11-18 amendment above** for C4 onwards and the
+> new rows V, C1c, C1d and C5. Kept as the record of C1–C3.
 
 | PR | Items | Content | Acceptance |
 |---|---|---|---|
 | 0 | 100 | This backlog sync; smoke summaries committed; items 106–111 merged | Roadmap and tickets match 0.19.0 |
 | C1 | **97**; 81; 98 (the three untested hooks) | Design and probe matrix first (ticket gate). Then `onFailure: "block"` on the security guards, probes for timeout, crash and missing script | Allow/block probes pass on Windows and WSL on a packed project, Claude Code 2.1.319, positive controls included; the three hooks have tests; unsupported cases say unsupported |
 | C2 | 84 remainder | `ais init` adds the `@AGENTS.md` import without overwriting an existing `CLAUDE.md` | Packed `init` into fixtures with and without `CLAUDE.md`; repeat `init` adds nothing |
-| C3 | **113** | Pre-commit runs a configurable verify command (`verify.command` → `verify` → `test:unit` → `npm test`); precursor to 87 | Monorepo fixture commits without `--no-verify` once configured; missing command fails closed; Windows and Linux, packed project |
+| C3 | **113** | Pre-commit runs the project's committed `scripts/verify` in place of the stack test step (`scripts/verify` → stack default); first half of 87. Design changed 2026-11-13 from a per-developer `settings-overrides.json` key, see the ticket | Monorepo fixture commits without `--no-verify` once configured; missing command fails closed; Windows and Linux, packed project |
 | C4 | **112** (after C2) | `PROJECT.md` added when missing and never touched; `@PROJECT.md` import; `.claude/rules/project/` overrides with a security floor | Hand-made `PROJECT.md` byte-identical after `update --apply`; repeat update `current`; `/memory` lists project files |
 | M | 74 | Snapshot #2 from the maintainer's `ais update` reports | M-02 recorded with method and versions |
 
@@ -76,12 +265,11 @@ probe shows an older Claude Code rejects or ignores `onFailure`, the scaffold
 states a minimum version and `ais doctor` warns below it. It does not ship a
 second settings variant. The probe runs first to learn what older versions do.
 
-### Wave D — "Light by default" (0.21.0, team-ready)
+### Wave D — "Light by default" (0.22.0, team-ready; renumbered 2026-11-18)
 
 | Items | Content |
 |---|---|
-| **87** | One `verify` script per profile, shared by hook, CI and agent |
-| **90** | About 8 default commands; process, UX and compliance as opt-in packs; `/ais-review` picks reviewers from the diff |
+| **90** (talk item 7) | About 8 default commands; process, UX and compliance as opt-in packs; review depth by risk (fresh-context review plus CI, enforced through CI and branch protection rather than a Claude command); `/ais-review` picks reviewers from the diff |
 | **109** | Test-quality guidance aimed at the smoke finding, judged by `feature-discount` |
 | 86 | Opt-in sandbox preset with secret `denyRead` (Linux/macOS/WSL2); native Windows documented as unsandboxed |
 
@@ -90,7 +278,7 @@ second settings variant. The probe runs first to learn what older versions do.
 - **114 (UX add-on):** deferred until current-wave exit criteria are met; then
   rank by demonstrated value to CLI users against remaining work. No automatic
   next-wave slot, P1 promotion or implementation approval.
-- 0.22.0: 104 native Codex/Cursor adapters, 67, the rest of 98 (unless pulled
+- 0.23.0: 104 native Codex/Cursor adapters, 67, the rest of 98 (unless pulled
   into the bar above).
 - Then the 2026-11-05 rows 6–11 in order (66 remaining slices, 77, 34/68,
   103, …).
@@ -831,9 +1019,12 @@ the packed tarball.
   - *(S)*
 - **83. Remove dead components, repointing references first** (item 69's
   ordering).
-  - The 4 UX aliases, `roles/`, unwired `jira-sync.py` and `notify-review.py`,
-    `token-budget-guard.sh` (it measures transcript size, then blocks Read and
-    Edit) and `pre-write-fact-check.sh`.
+  - `token-budget-guard.sh` **done** (2026-12-25): removed from root and all
+    five profiles, retired through `ais update`, and the Windows CI failure it
+    caused at `aa1933f` cleared. It measured transcript bytes, which only grow,
+    so a long session blocked Read and Edit for good.
+  - Open: the 4 UX aliases, `roles/`, unwired `jira-sync.py` and
+    `notify-review.py`, and `pre-write-fact-check.sh`.
   - Also `pre-bash-quality-gate.sh` (repeats the installed git pre-commit
     hook); `post-write-console-warn.sh` becomes a lint rule;
     `governance-file-guard.sh` becomes `permissions.ask` on governance edits.
@@ -851,7 +1042,7 @@ the packed tarball.
   controls and validate allowed, disallowed and unavailable cases. *(XS)*
 
 **C4 — Verification and UX honesty**
-- **87. 🟡 Single `verify` contract and honest UI gates.** Honest UI gates and item 102 part A done (Wave A, PR #168, 2026-10-29; ships in 0.18.0). Open: one real `verify` script per profile.
+- **87. 🟡 Single `verify` contract and honest UI gates.** Honest UI gates and item 102 part A done (Wave A, PR #168, 2026-10-29; ships in 0.18.0). Open: one real `verify` script per profile. The entry point is fixed by 113 (`scripts/verify`, run with `bash`, used by the pre-commit hook); 87 adds the per-profile default contents and wires CI and the agent to the same file.
   - Acceptance extension: item 97 proves failure/skip and enforcement behavior;
     an AI reviewer approval alone is not verification evidence.
   - One real `verify` script per profile, shared by the git hook, CI and the

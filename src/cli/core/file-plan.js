@@ -80,6 +80,12 @@ const ROOT_FILES = [
   'CLAUDE.md',
 ];
 
+// The project's check contract (item 87). Create only: init and update on an
+// init install never add it, because it changes what an existing repo's
+// commits must pass. It lives under the otherwise excluded scripts/
+// directory, so root files are tested before exclusions.
+const CREATE_VERIFY_SCRIPT = 'scripts/verify';
+
 export const CREATE_ROOT_FILES_BY_PROFILE = {
   generic: ['.gitignore'],
   node: ['package.json', 'test/smoke.test.js'],
@@ -123,6 +129,8 @@ export const PROTECTED_PATHS = [
   // an existing repo's real changelog/lessons file must never be overwritten.
   'CHANGELOG.md',
   'tasks/lessons.md',
+  // The project's own context (item 112): a starter only when absent.
+  'PROJECT.md',
 ];
 
 /**
@@ -147,7 +155,9 @@ export const APP_SOURCE_PATHS = [
  * Discovers `*.template.*` files and maps them to generated output paths.
  */
 export async function buildFilePlan(sourceDir, targetDir, options = {}) {
-  const { existingTarget = false, ignoreDisk = false } = options;
+  // agentsCore: where the shared rules go (item 84). '.ai-scaffold/AGENTS.md'
+  // when init kept the adopter's own AGENTS.md; recorded in the manifest.
+  const { existingTarget = false, ignoreDisk = false, agentsCore = 'AGENTS.md' } = options;
   // ignoreDisk: plan what this install mode writes, as if no target file
   // existed, so `ais update` can re-plan an init install without the files
   // init itself wrote dropping out (item 25, HLD §2).
@@ -168,7 +178,7 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
   const profileName = path.basename(sourceDir);
   const profileRootFiles = existingTarget
     ? []
-    : ['.gitignore', '.gitattributes', ...(CREATE_ROOT_FILES_BY_PROFILE[profileName] ?? [])];
+    : ['.gitignore', '.gitattributes', CREATE_VERIFY_SCRIPT, ...(CREATE_ROOT_FILES_BY_PROFILE[profileName] ?? [])];
 
   // Always-generate files: these have no template source; they are built
   // programmatically by copy.js generateFile().
@@ -181,6 +191,8 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
     '.ai-scaffold/cli-reference.md',
     // The slash-command guide (docs/commands.md); same reasoning as above.
     '.ai-scaffold/commands.md',
+    // What each guard stops, per tool (docs/controls.md).
+    '.ai-scaffold/controls.md',
     // Keeps update.lock and backups/ out of git (#159). Generated, so the
     // npm pack exclusion of files named .gitignore does not apply.
     '.ai-scaffold/.gitignore',
@@ -193,7 +205,7 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
   // on both create and init, but CHANGELOG.md and tasks/lessons.md are in
   // PROTECTED_PATHS above — an existing repo's real files are never
   // overwritten, only filled in when genuinely absent (item 61).
-  alwaysGenerate.push('tasks/lessons.md', 'tasks/todo/.gitkeep', 'tasks/done/.gitkeep', 'CHANGELOG.md');
+  alwaysGenerate.push('tasks/lessons.md', 'tasks/todo/.gitkeep', 'tasks/done/.gitkeep', 'CHANGELOG.md', 'PROJECT.md');
 
   // Collect all source files from the template directory
   const sourceFiles = await collectSourceFiles(sourceDir);
@@ -222,12 +234,12 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
       continue;
     }
 
-    if (matchesAny(relPath, EXCLUDED_DEFAULT_PATTERNS)) {
+    const isRootFile = matchesAny(logicalRel, [...ROOT_FILES, ...profileRootFiles]);
+    if (!isRootFile && matchesAny(relPath, EXCLUDED_DEFAULT_PATTERNS)) {
       plan.skipAppSource.push({ src: srcFile, rel: relPath });
       continue;
     }
 
-    const isRootFile = matchesAny(logicalRel, [...ROOT_FILES, ...profileRootFiles]);
     // Plan rels are always POSIX: the dedupe below and every consumer key on
     // forward slashes. path.join here made Windows init plan .ai-scaffold/README.md
     // twice, and the generic scaffold README overwrote the project one.
@@ -265,6 +277,11 @@ export async function buildFilePlan(sourceDir, targetDir, options = {}) {
     // Skip raw template marker files that no generated counterpart
     if (relPath.includes('.template.')) {
       continue;
+    }
+
+    // The adopter keeps their AGENTS.md; the shared rules land beside it.
+    if (relPath === 'AGENTS.md' && agentsCore !== 'AGENTS.md') {
+      plan.copy.push({ src: srcFile, rel: agentsCore, target: path.join(targetDir, agentsCore) });
     }
 
     // Protected files — never overwrite without confirmation
@@ -378,6 +395,7 @@ function resolveGeneratedTargetRel(generatedRel, existingTarget, forceRoot) {
     // `doctor` and the CLAUDE.md workflow references that expect them at
     // root (item 61) silently point at nothing.
     generatedRel === 'CHANGELOG.md' ||
+    generatedRel === 'PROJECT.md' ||
     generatedRel === 'tasks/lessons.md' ||
     generatedRel.startsWith('tasks/todo/') ||
     generatedRel.startsWith('tasks/done/')

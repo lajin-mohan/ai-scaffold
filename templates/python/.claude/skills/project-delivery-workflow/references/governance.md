@@ -22,11 +22,10 @@ This file is the **enforcement layer** — it tells you *what happens when rules
 
 | Rule | Enforcement Method | Who Catches It |
 |---|---|---|
-| H1-H8 (hallucination) | `ai-coding-rules.md` H1-H8 + PreToolUse/PostToolUse hooks | **PreToolUse hooks** (`pre-write-fact-check.sh`) fire deterministically before Edit/Write on cited-but-unread files. **PostToolUse hooks** (`post-write-console-warn.sh`) flag new debug-log statements at write time. **PreToolUse hooks** (`pre-bash-quality-gate.sh`) run the project's pre-commit inline before `git commit` / `git push` lands. **AI self-check** still applies for cases the hooks can't see. **`/ais-review`** catches any residual issues. |
+| H1-H8 (hallucination) | `ai-coding-rules.md` H1-H8 + PreToolUse/PostToolUse hooks | **PreToolUse hooks** (`pre-write-fact-check.sh`) fire deterministically before Edit/Write on cited-but-unread files. **PostToolUse hooks** (`post-write-console-warn.sh`) flag new debug-log statements at write time. **PreToolUse hooks** (`pre-bash-quality-gate.sh`) block `git commit` when the git `pre-commit` and `commit-msg` hooks are not installed; git's own hooks then check every commit. **AI self-check** still applies for cases the hooks can't see. **`/ais-review`** catches any residual issues. |
 | Plan-and-confirm skipped | `ai-coding-rules.md` §2 | BLOCK in any review |
 | Missing verification | `ai-coding-rules.md` §5 | BLOCK — cannot claim done without evidence |
 | Half-implementation | `ai-coding-rules.md` P1-P8 | BLOCK — no stubs, no TODOs without tickets |
-| Token budget exceeded | `.claude/hooks/token-budget-guard.sh` | Warns at 300K est-tokens, blocks at 500K |
 
 > **Hook enforcement principle:** Where a rule can be checked deterministically
 > (file existence, diff contents, command shape), a PreToolUse/PostToolUse hook
@@ -115,17 +114,6 @@ These actions require **explicit human approval** — "go", "yes", "approved", o
 - Access `.env`, production config, or any file containing secrets
 - Modify `.claude/settings.json` (ask the user first)
 - Override branch protection rules
-
----
-
-## Token Budget
-
-`.claude/hooks/token-budget-guard.sh` runs before Read, Grep, Glob and edit tools:
-
-- **300K est-tokens of transcript:** warns and lets the call proceed.
-- **500K est-tokens:** blocks the call. `ECC_TOKEN_BUDGET_WARN_ONLY=1` turns the block into a warning.
-
-Thresholds are set by `ECC_TOKEN_BUDGET_WARN_TOKENS` and `ECC_TOKEN_BUDGET_BLOCK_TOKENS`.
 
 ---
 

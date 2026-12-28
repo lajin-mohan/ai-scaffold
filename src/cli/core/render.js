@@ -9,6 +9,8 @@
 import path from 'path';
 import fs from 'fs-extra';
 import { rebaseRelativeLinks } from './markdown-links.js';
+import { pointImportAt } from './claude-import.js';
+import { buildStarterProject } from './project-content.js';
 import {
   buildConstitution,
   buildContextFile,
@@ -23,13 +25,16 @@ import {
 import { buildManifestData, buildSettingsOverridesData } from './manifest.js';
 import { pkgPath } from './paths.js';
 
-// The guide adopters read is the same file published in this repository, so
-// the two cannot drift. CRLF is normalised so a Windows clone without the
+// The guides adopters read are the same files published in this repository,
+// so the two cannot drift. CRLF is normalised so a Windows clone without the
 // .gitattributes rule still renders the bytes `ais update` compares.
-const COMMAND_GUIDE_SOURCE = pkgPath('docs', 'commands.md');
+const PUBLISHED_GUIDES = {
+  '.ai-scaffold/commands.md': pkgPath('docs', 'commands.md'),
+  '.ai-scaffold/controls.md': pkgPath('docs', 'controls.md'),
+};
 
-function buildCommandGuide() {
-  return fs.readFileSync(COMMAND_GUIDE_SOURCE, 'utf-8').replace(/\r\n/g, '\n');
+function buildPublishedGuide(relPath) {
+  return fs.readFileSync(PUBLISHED_GUIDES[relPath], 'utf-8').replace(/\r\n/g, '\n');
 }
 
 export const RENDER_KINDS = ['copy', 'generate'];
@@ -43,13 +48,14 @@ function toJson(data) {
 function generatedContent(relPath, values, now) {
   if (relPath === '.ai-scaffold/README.md') return buildScaffoldReadme(values);
   if (relPath === '.ai-scaffold/cli-reference.md') return buildCliReference(values);
-  if (relPath === '.ai-scaffold/commands.md') return buildCommandGuide();
+  if (Object.hasOwn(PUBLISHED_GUIDES, relPath)) return buildPublishedGuide(relPath);
   if (relPath === '.ai-scaffold/.gitignore') return buildScaffoldGitignore();
   if (relPath === '.ai-scaffold/context.md') return buildContextFile(values);
   if (relPath === '.ai-scaffold.json') return toJson(buildManifestData(values, { now }));
   if (relPath === '.claude/settings-overrides.json') return toJson(buildSettingsOverridesData(values));
   if (relPath === '.claude/MEMORY.md') return buildMemoryFile(values, { now });
   if (relPath === 'constitution.md') return buildConstitution(values);
+  if (relPath === 'PROJECT.md') return buildStarterProject(values);
   if (relPath.endsWith('CHANGELOG.md')) return buildStarterChangelog(values);
   if (relPath.endsWith('tasks/lessons.md')) return buildStarterLessons(values);
   if (relPath.endsWith('.gitkeep')) return '';
@@ -77,7 +83,10 @@ export async function renderPlannedFile(file, values, { kind, now = new Date() }
     // Keyed on the source: copied READMEs (e.g. under .claude/skills/) link
     // relative to their own folder and must not be rebased.
     const rebase = path.basename(src) === README_TEMPLATE && dir !== '.';
-    return Buffer.from(rebase ? rebaseRelativeLinks(content, dir) : content, 'utf-8');
+    if (rebase) return Buffer.from(rebaseRelativeLinks(content, dir), 'utf-8');
+    // Item 84: CLAUDE.md imports wherever init put the shared rules.
+    if (rel === 'CLAUDE.md') return Buffer.from(pointImportAt(content, values.agentsCore), 'utf-8');
+    return Buffer.from(content, 'utf-8');
   }
   const content = generatedContent(rel, values, now);
   return content === null ? null : Buffer.from(content, 'utf-8');

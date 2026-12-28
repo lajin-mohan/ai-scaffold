@@ -18,6 +18,178 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
   plan: same-repository content, all-three-tool v1 support, reuse of existing
   UX commands/agents and item 25 lifecycle machinery. Deferred until current
   waves finish, then prioritized by demonstrated CLI value. No runtime changes.
+
+## [0.21.0] - 2026-12-25
+
+### Added
+- **Every profile ships a default `scripts/verify` (item 87).** It is the one
+  check contract: the pre-commit hook already runs it in place of the stack's
+  test step, and agents are told to run it before calling work done. node runs
+  `npm test`, python `pytest`, golang `go vet` and `go test`, laravel
+  `vendor/bin/phpunit`; generic exits 2 until the team configures it. Exit
+  codes: 0 passed, 1 a check failed, 2 not configured, 127 a required tool is
+  missing. **`ais create` ships it; `ais init` does not**, because it would
+  change what an existing repository's commits must pass. `ais update` adds it
+  only to projects made with `create`, and never replaces it.
+- **The pre-commit hook treats `scripts/verify` exit 2 as a warning.** A fresh
+  generic project can commit before its checks are configured; real failures
+  and missing tools still block.
+- **`ais doctor` reports whether `scripts/verify` exists and is configured.**
+  It reads the file and never runs it; an init repository without one gets a
+  suggestion, not a failure.
+- **A Claude Code Stop hook runs `scripts/verify` before Claude finishes a
+  turn (item 87).** `.claude/hooks/stop-verify.sh` runs only when the working
+  tree has uncommitted changes, skips a tree unchanged since the last pass,
+  and sends Claude back to work once when a check fails (never twice in a row).
+  Exit 2 or 127 only warns. A run longer than its 300-second timeout lets
+  Claude stop; pre-commit and CI remain the controls.
+  `ECC_STOP_VERIFY_DISABLED=1` turns it off. `ais update` adds it to existing
+  installs through the `settings.json` merge.
+- **An opt-in CI workflow runs `scripts/verify` on every pull request (item
+  87).** Each profile ships `.ai-scaffold/ci/verify.yml` with that stack's
+  setup steps. Like `branch-flow.yml`, it does nothing until copied into
+  `.github/workflows/`; `controls.md` and the branching rules say how to
+  activate it and require **Verify**.
+
+### Removed
+- **`token-budget-guard.sh` (item 83).** It estimated session tokens as the
+  transcript file's bytes ÷ 4 and blocked `Read`, `Grep`, `Glob`, `Edit`,
+  `Write` and `MultiEdit` above 500K. The transcript is the session's whole
+  append-only history and **compaction does not shrink it**, so the estimate
+  only ever rose: a long session blocked those tools permanently, and the
+  `/compact` the block message advised could not clear it. Measured in a real
+  session: a 33 MB transcript read as 8.26M est-tokens, about 16× the context
+  actually in use. `Bash` was never on the matcher, so a shell `cat` always
+  bypassed it — the control blocked the observable read and allowed the opaque
+  one. **No replacement:** no documented hook input reports context fill
+  (`context_window` gives the window's size, not its usage), so the hook was
+  removed rather than retuned. `ais update` removes it from existing installs
+  and leaves the other two hooks on that matcher in place. The advisory 300K
+  guidance in `token-usage-rules.md` is unchanged.
+
+### Fixed
+- `.ai-scaffold/controls.md` no longer claims generated projects run a CI
+  workflow with lint, audit, gitleaks and Semgrep. No profile ships an active
+  workflow; the page now names the opt-in branch-flow one.
+- **Evaluation harness (maintainer tooling, not shipped): invalid runs are no
+  longer scored as agent failures.** The item 99 smoke runner worked under a
+  Windows short-name temporary path, where headless Claude Code denies writes,
+  so every earlier coding run (`bugfix-slugify`, `feature-discount`) measured
+  the sandbox. Workspaces now use the canonical long path; each permission
+  denial is classified, an unexpected one makes the run invalid and stops the
+  batch, and reports refuse a verdict on invalid runs. Added a `preflight`
+  command, `native`/`minimal`/`full` setups, and a mutation-based check of the
+  agent's tests in `feature-discount`. The earlier coding results are kept with
+  invalidation notes, and the finding that the agent does not write tests is
+  withdrawn.
+
+## [0.20.1] - 2026-11-20
+
+### Fixed
+- **`ais doctor` no longer fails a fresh clone or git worktree.**
+  `.claude/MEMORY.md` and `.claude/settings-overrides.json` are generated per
+  checkout and listed in `.gitignore`, so a clone never has them, and doctor
+  reported two HIGH failures and exit 1 on a healthy install. When one is
+  absent and gitignored, the check is now `unavailable` (reason
+  `local-file-absent`), with the remedy to copy it from the main checkout; it
+  still fails HIGH when the file is absent and not gitignored. The setup-values
+  check says when it could check `.ai-scaffold.json` only. Found upgrading a
+  pilot to 0.20.0.
+- **The setup-values finding names the bad value and the allowed set.** It
+  used to print only the field name, for example `risk.complianceScope`; it now
+  prints `.ai-scaffold.json risk.complianceScope="BOGUSSCOPE" (allowed: …)`.
+- **`ais update` no longer rewrites a file whose only difference is line
+  endings.** On Windows, git `autocrlf` checks files out with CRLF. A managed
+  file identical to the new version apart from line endings was planned as a
+  `replace` and rewritten with LF; it is now `unchanged` and left alone. What
+  the manifest records does not change.
+- **Exit code 2 is documented everywhere it can occur.** The general exit-code
+  table in `docs/cli-reference.md` listed only `0` and `1`, contradicting the
+  `update` section; it now lists `2` (update only: something to merge, not an
+  error), and `ais update` prints the same in its last line.
+
+### Added
+- A test that fails if the maintainer-only `/ais-effectiveness` command or the
+  effectiveness reports appear in any template or in the packed tarball. They
+  were not shipped before; the test keeps it that way.
+
+## [0.20.0] - 2026-11-19
+
+### Changed
+- **The Claude Code quality gate checks that git's hooks are installed
+  instead of running them (item 98, C1c).** `pre-bash-quality-gate.sh` used to
+  run the whole pre-commit hook, tests included, before `git commit` and
+  `git push`, under a 60-second hook timeout. A Claude Code hook that times out
+  does not block, and git runs the same pre-commit itself on every commit, so
+  the gate duplicated work and proved nothing when slow. It now blocks
+  `git commit` only when the `pre-commit` or `commit-msg` git hook is missing
+  or not executable (honouring `core.hooksPath`), finishes in about a
+  second, and is wired with a 10-second timeout.
+  `git push` is no longer gated here; CI checks what is pushed. The command is
+  matched as text, so `git -C <dir> commit` and `cd <dir> && git commit` are not
+  checked; the git hooks and CI remain the controls. `ais update`
+  updates the hook and its settings entry where they are unmodified.
+- **The runtime dependency audit in CI, release and publish now runs
+  `scripts/audit-gate.js`.** It still blocks any high or critical advisory in
+  the published dependencies, but accepts advisories listed in
+  `scripts/audit-exceptions.json` with a reason and a review date. The one
+  entry is GHSA-fc5q-39xc-vjpf (picomatch ReDoS, no patched release): the CLI
+  passes picomatch only fixed patterns with no extglob syntax, and a test fails
+  if that changes. The exception expires on 2026-12-18. Maintainer tooling
+  only; nothing shipped to generated projects changes.
+
+### Added
+- **Project content survives upgrades: `PROJECT.md` and `.claude/rules/project/`
+  (item 112, C4).** `create`, `init` and `update` add a `PROJECT.md` starter at
+  the root when it is missing and never change it afterwards. The template
+  `CLAUDE.md` imports it with `@PROJECT.md`, `AGENTS.md` points Codex, Cursor
+  and Copilot to it, and `init` appends the import to an existing `CLAUDE.md`
+  alongside the shared-rules import, once. Files under `.claude/rules/project/`
+  are the project's: `ais update` never lists, writes or removes them, even
+  where an older manifest recorded one. Replacing a scaffold rule uses Claude
+  Code's own `claudeMdExcludes`, which update leaves in place; an `overrides:`
+  frontmatter line is documentation only. `ais doctor` prints the exact
+  `@PROJECT.md` line when `CLAUDE.md` lacks it, fails when `claudeMdExcludes`
+  (project, local or user settings) removes `AGENTS.md`,
+  `security-rules.md` or `branching-rules.md`, warns when it removes any
+  other scaffold rule, and points edited core files to `PROJECT.md`. New
+  section "Where project content goes" in the command guide, including what
+  enforces each floor rule (tenant isolation: review and tests only). The
+  starter adds about 230 tokens to Claude Code's startup context.
+- **`.ai-scaffold/controls.md`: what each guard stops, per AI tool (item 97,
+  C1d).** Generated projects now get a page, rendered from `docs/controls.md`
+  like the command guide, that separates the controls every tool is subject to
+  (git hooks, CI, branch protection) from the Claude Code-only settings and
+  hooks, and says what each does not stop: subprocesses reading `.env`, native
+  Windows having no sandbox, command-text matching in the guards and the
+  quality gate (`git -C <dir> commit`), the fact check being advisory, and
+  hooks failing open. Every shipped `permissions.deny` and `permissions.ask`
+  entry is listed with why it is there, tested against "can it be undone?";
+  a test fails if a profile ships an entry the page does not justify. It names
+  the credential files no deny rule covers (`.netrc`, `.git-credentials`,
+  `.docker/config.json`, `.kube/config`). No settings change; the opt-in
+  sandbox stays item 86. `ais update` adds the page to existing projects.
+- **`ais init` connects to an existing `CLAUDE.md` and `AGENTS.md` instead of
+  skipping them** (item 84, Wave C PR C2). Before, `init` into a repository
+  with its own `CLAUDE.md` kept that file unchanged, so nothing imported the
+  shared instructions and Claude Code never loaded them. Now an existing
+  `CLAUDE.md` gets a short `## AI Scaffold` section appended that imports them,
+  once, in the file's own line endings. An existing `AGENTS.md` is kept; the
+  shared instructions go to `.ai-scaffold/AGENTS.md`, recorded in
+  `.ai-scaffold.json` as `install.agentsCore` so a repeat `init` and
+  `ais update` keep that location. A symlinked `CLAUDE.md` is reported and left
+  alone. `init --json` reports the decision as `claudeImport`.
+- **A team-owned verify script for the pre-commit hook (item 113).** When a
+  project commits `scripts/verify`, the git `pre-commit` hook runs it with
+  `bash` in place of the stack's test step (`npm test`, `pytest`,
+  `go test ./...`, PHPUnit, `dotnet test`); branch policy, lint, typecheck and
+  the secrets scan still run. A monorepo whose root `test` needs a database no
+  longer has to commit with `--no-verify`, which also skipped the security
+  checks. The script is committed and reviewed, so the whole team runs the same
+  gate; if it exists it must pass, and a missing command fails the commit.
+  Without it the hook behaves as before. Failure messages now explain this
+  instead of suggesting `--no-verify`. `ais update` refreshes the installed
+  hook.
 - Maintainer-only `/ais-effectiveness` command (repository root only) for
   recurring, evidence-backed audits of outdated guidance, harness controls,
   adoption friction and process weight. It is not part of the npm package and
@@ -102,6 +274,16 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
   and it still described commands removed in 0.19.0.
 
 ### Fixed
+- **The fact-check hook works on native Windows (item 98, C1e).**
+  `pre-write-fact-check.sh` compared the `D:\...` paths Claude Code reports with
+  the `/d/...` paths bash uses, so a Read never matched; and with only the
+  Microsoft Store `python3` placeholder and no `jq` it silently did nothing. It
+  now normalises drive letters and backslashes, compares case-insensitively on
+  Windows, matches citations in drive-letter and JSON-escaped forms, tries
+  `python` when `python3` fails, and resolves 8.3 short names in the working
+  directory. Other platforms behave as before. The hook remains advisory unless
+  `ECC_FACT_CHECK_STRICT=1`. Tests cover native paths, the python fallback and
+  the no-parser case, and fail against the previous hook.
 - **Running `ais init` twice no longer stops `AGENTS.md`, `CLAUDE.md` and
   `constitution.md` getting updates.** The second run skips protected files
   that already exist, but it also dropped their records from the manifest, so

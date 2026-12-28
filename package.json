@@ -1,6 +1,6 @@
 {
   "name": "@lajin.m/ai-scaffold",
-  "version": "0.19.0",
+  "version": "0.21.0",
   "description": "Reusable AI engineering scaffold with CLI distribution",
   "type": "module",
   "bin": {
@@ -48,6 +48,7 @@
     "templates/*/composer.json",
     "templates/*/ci/**",
     "templates/*/setup/**",
+    "templates/*/scripts/verify",
     "templates/*/test/**",
     "templates/*/phpunit.xml",
     "templates/*/artisan",
@@ -70,6 +71,7 @@
     "CONTRIBUTING.md",
     "docs/cli-reference.md",
     "docs/commands.md",
+    "docs/controls.md",
     "docs/compliance/third-party-attributions.md",
     "LICENSE",
     "CHANGELOG.md",
@@ -84,6 +86,7 @@
     "build": "echo 'Build validation: checking npm pack'",
     "release:check": "bash scripts/check-release-readiness.sh",
     "token-report": "node scripts/token-report.js",
+    "audit:gate": "node scripts/audit-gate.js",
     "prepublishOnly": "npm test && npm run typecheck && npm run lint"
   },
   "keywords": [

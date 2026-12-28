@@ -1,0 +1,309 @@
+<!doctype html>
+<!-- Source of docs/assets/ai-scaffold-flow.png. Uses the Windows fonts Ink Free and Segoe Print.
+     Render: msedge --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1448,1086 --screenshot=<out.png> <this file> -->
+<html><head><meta charset="utf-8"><title>AI Scaffold flow</title>
+<style>
+  html,body{margin:0;padding:0;background:#fbf5ea}
+  svg{display:block}
+  text{font-family:"Ink Free","Segoe Print",cursive;fill:#1f1f1f}
+  .t{font-size:23px}
+  .s{font-size:18px}
+  .xs{font-size:16px}
+  .cmd{fill:#1f4e9c}
+  .or{fill:#e8642c}
+  .bl{fill:#1f4e9c}
+  .muted{fill:#555}
+  .num{font-size:22px;fill:#fff;font-weight:bold}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1448" height="1086" viewBox="0 0 1448 1086">
+<defs>
+  <filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="1448" height="1086">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/>
+  </marker>
+  <marker id="aro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#e8642c"/>
+  </marker>
+  <marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#1f4e9c"/>
+  </marker>
+</defs>
+
+<rect width="1448" height="1086" fill="#fbf5ea"/>
+
+<!-- Title -->
+<g filter="url(#rough)" stroke="#e8642c" stroke-width="5" stroke-linecap="round">
+  <line x1="300" y1="38" x2="325" y2="46"/><line x1="296" y1="62" x2="324" y2="62"/><line x1="300" y1="86" x2="325" y2="78"/>
+  <line x1="1148" y1="38" x2="1123" y2="46"/><line x1="1152" y1="62" x2="1124" y2="62"/><line x1="1148" y1="86" x2="1123" y2="78"/>
+</g>
+<text x="724" y="84" text-anchor="middle" style="font-size:70px;font-weight:bold;letter-spacing:2px">AI-SCAFFOLD FLOW</text>
+<text x="724" y="124" text-anchor="middle" style="font-size:24px">Specification-driven AI implementation with <tspan class="or">runtime guards</tspan>, <tspan class="bl">one verify contract</tspan>, and <tspan class="or">human review</tspan></text>
+
+<!-- Input boxes -->
+<g filter="url(#rough)" fill="#fffdf8" stroke="#1f1f1f" stroke-width="3">
+  <rect x="90" y="148" width="215" height="178" rx="16"/>
+  <rect x="340" y="148" width="215" height="178" rx="16"/>
+  <rect x="590" y="148" width="215" height="178" rx="16"/>
+  <rect x="840" y="148" width="215" height="178" rx="16"/>
+  <rect x="1090" y="148" width="215" height="178" rx="16"/>
+</g>
+<g fill="#e8642c"><circle cx="116" cy="174" r="15"/><circle cx="366" cy="174" r="15"/><circle cx="616" cy="174" r="15"/><circle cx="866" cy="174" r="15"/><circle cx="1116" cy="174" r="15"/></g>
+<g class="num" text-anchor="middle"><text x="116" y="182" class="num">1</text><text x="366" y="182" class="num">2</text><text x="616" y="182" class="num">3</text><text x="866" y="182" class="num">4</text><text x="1116" y="182" class="num">5</text></g>
+
+<text x="210" y="181" text-anchor="middle" class="t">BRD / FRD /</text>
+<text x="210" y="207" text-anchor="middle" class="t">Ticket Spec</text>
+<text x="460" y="181" text-anchor="middle" class="t">AGENTS.md +</text>
+<text x="460" y="207" text-anchor="middle" class="t">PROJECT.md</text>
+<text x="719" y="181" text-anchor="middle" class="s">.claude/MEMORY.md</text>
+<text x="722" y="207" text-anchor="middle" class="s">+ tasks/lessons.md</text>
+<text x="960" y="181" text-anchor="middle" class="t">.claude/rules +</text>
+<text x="960" y="207" text-anchor="middle" class="t">constitution.md</text>
+<text x="1210" y="181" text-anchor="middle" class="t">.claude/agents</text>
+<text x="1210" y="207" text-anchor="middle" class="t">+ skills</text>
+
+<!-- Icon: document -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="#fff" stroke-linejoin="round">
+  <path d="M162,222 h44 l18,18 v56 h-62 z"/><path d="M206,222 v18 h18" fill="none"/>
+  <g stroke-width="2.5"><line x1="172" y1="250" x2="208" y2="250"/><line x1="172" y1="262" x2="214" y2="262"/><line x1="172" y1="274" x2="214" y2="274"/><line x1="172" y1="286" x2="196" y2="286"/></g>
+</g>
+<text x="197" y="318" text-anchor="middle" class="xs cmd">/ais-create-brd</text>
+<g stroke="#e8642c" stroke-width="3" stroke-linecap="round"><line x1="242" y1="252" x2="256" y2="246"/><line x1="244" y1="266" x2="260" y2="266"/><line x1="242" y1="280" x2="256" y2="286"/></g>
+
+<!-- Icon: open book with person -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round">
+  <path d="M386,240 q37,-12 74,4 q37,-16 74,-4 v52 q-37,-12 -74,4 q-37,-16 -74,-4 z" fill="#fff"/>
+  <line x1="460" y1="244" x2="460" y2="296"/>
+  <g stroke="#1f4e9c" stroke-width="2.5"><line x1="398" y1="256" x2="448" y2="258"/><line x1="398" y1="270" x2="448" y2="272"/><line x1="398" y1="284" x2="448" y2="286"/><line x1="472" y1="258" x2="522" y2="256"/><line x1="472" y1="272" x2="522" y2="270"/><line x1="472" y1="286" x2="522" y2="284"/></g>
+</g>
+<text x="460" y="230" text-anchor="middle" class="xs muted">shared rules · your project</text>
+<text x="460" y="318" text-anchor="middle" class="xs cmd">/ais-bootstrap fills it in</text>
+
+<!-- Icon: database + note -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3">
+  <text x="710" y="318" text-anchor="middle" class="xs cmd" stroke="none" filter="none" style="fill:#1f4e9c">/ais-lessons</text>
+  <path d="M650,234 v52 a32,10 0 0 0 64,0 v-52" fill="#fff"/>
+  <ellipse cx="682" cy="234" rx="32" ry="10" fill="#fff"/>
+  <path d="M650,252 a32,10 0 0 0 64,0 M650,270 a32,10 0 0 0 64,0" fill="none"/>
+  <rect x="724" y="250" width="36" height="44" rx="3" fill="#cfe0f5"/>
+  <g stroke="#1f4e9c" stroke-width="2.5"><line x1="731" y1="264" x2="753" y2="264"/><line x1="731" y1="274" x2="753" y2="274"/><line x1="731" y1="284" x2="747" y2="284"/></g>
+</g>
+
+<!-- Icon: shield -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round">
+  <path d="M940,228 l38,12 v30 q0,32 -38,46 q-38,-14 -38,-46 v-30 z" fill="#e9e9e9"/>
+  <path d="M922,272 l13,13 l24,-26" fill="none" stroke="#1f4e9c" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g stroke="#1f4e9c" stroke-width="3" stroke-linecap="round"><line x1="994" y1="244" x2="1008" y2="238"/><line x1="996" y1="258" x2="1012" y2="258"/><line x1="994" y1="272" x2="1008" y2="278"/></g>
+
+<!-- Icon: robot + two people -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round">
+  <line x1="1150" y1="236" x2="1150" y2="246"/><circle cx="1150" cy="233" r="4" fill="#1f1f1f"/>
+  <rect x="1126" y="246" width="48" height="36" rx="10" fill="#fff"/>
+  <rect x="1132" y="254" width="36" height="20" rx="8" fill="#1f1f1f"/>
+  <circle cx="1143" cy="264" r="4" fill="#fff" stroke="none"/><circle cx="1157" cy="264" r="4" fill="#fff" stroke="none"/>
+  <path d="M1130,312 q20,-28 40,0" fill="#fff"/>
+  <circle cx="1210" cy="262" r="17" fill="#fff"/><path d="M1193,258 q17,-18 34,0" fill="#1f1f1f"/>
+  <path d="M1188,312 q22,-30 44,0 z" fill="#4a80c8"/>
+  <circle cx="1268" cy="262" r="17" fill="#fff"/><circle cx="1262" cy="263" r="5" fill="none" stroke-width="2"/><circle cx="1275" cy="263" r="5" fill="none" stroke-width="2"/>
+  <path d="M1252,254 q16,-16 32,0" fill="none" stroke="#999"/>
+  <path d="M1246,312 q22,-30 44,0 z" fill="#4a80c8"/>
+</g>
+
+<!-- Connectors from inputs -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="none">
+  <path d="M197,326 v30 M447,326 v30 M697,326 v30 M947,326 v30 M1197,326 v30 M197,356 H1197"/>
+  <path d="M620,356 v36" marker-end="url(#ar)"/>
+</g>
+<text x="636" y="384" class="xs cmd">/ais-what-next: where the work stands</text>
+
+<!-- Center column -->
+<g filter="url(#rough)" fill="#fffdf8" stroke-width="3">
+  <rect x="405" y="398" width="430" height="84" rx="12" stroke="#1f4e9c"/>
+  <rect x="405" y="512" width="430" height="72" rx="12" stroke="#1f1f1f"/>
+  <rect x="405" y="612" width="430" height="94" rx="12" stroke="#1f1f1f"/>
+  <rect x="405" y="728" width="430" height="76" rx="12" stroke="#1f4e9c"/>
+</g>
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="none">
+  <path d="M620,482 v24" marker-end="url(#ar)"/>
+  <path d="M620,584 v22" marker-end="url(#ar)"/>
+  <path d="M620,706 v16" marker-end="url(#ar)"/>
+  <path d="M620,804 v14 H212 v4" marker-end="url(#ar)"/>
+</g>
+<g fill="#1f4e9c"><circle cx="431" cy="422" r="15"/><circle cx="431" cy="536" r="15"/><circle cx="431" cy="636" r="15"/><circle cx="431" cy="752" r="15"/></g>
+<text x="431" y="430" text-anchor="middle" class="num">6</text>
+<text x="431" y="544" text-anchor="middle" class="num">7</text>
+<text x="431" y="644" text-anchor="middle" class="num">8</text>
+<text x="431" y="760" text-anchor="middle" class="num">9</text>
+
+<text x="470" y="428" class="t">Plan: <tspan class="cmd">/ais-plan --spec &lt;path&gt;</tspan></text>
+<text x="470" y="462" class="s muted">a bug? <tspan class="cmd">/ais-debug</tspan> finds the root cause first</text>
+
+<text x="470" y="556" class="t">Plan + files + verification</text>
+<!-- checklist -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="#fff">
+  <rect x="752" y="518" width="56" height="60" rx="4"/>
+  <g stroke-width="2.5"><rect x="760" y="527" width="10" height="10" fill="none"/><rect x="760" y="543" width="10" height="10" fill="none"/><rect x="760" y="559" width="10" height="10" fill="none"/>
+  <line x1="776" y1="532" x2="800" y2="532"/><line x1="776" y1="548" x2="800" y2="548"/><line x1="776" y1="564" x2="800" y2="564"/></g>
+  <path d="M760,531 l4,4 l8,-9 M760,547 l4,4 l8,-9" fill="none" stroke="#1f4e9c" stroke-width="2.5"/>
+</g>
+
+<text x="470" y="650" class="t">Human approval</text>
+<text x="490" y="682" class="t">(Go / refine)</text>
+<!-- person + bubbles -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round">
+  <path d="M640,702 q30,-42 60,0 z" fill="#f2a63a"/>
+  <circle cx="670" cy="650" r="20" fill="#fde7cf"/>
+  <path d="M650,646 q20,-26 40,0 q-8,-8 -20,-6 q-10,-2 -20,6" fill="#1f1f1f"/>
+  <ellipse cx="760" cy="640" rx="34" ry="18" fill="#fff" stroke="#3a8a3a"/>
+  <ellipse cx="770" cy="684" rx="40" ry="16" fill="#fff" stroke="#c0392b"/>
+</g>
+<text x="760" y="647" text-anchor="middle" style="font-size:20px;fill:#3a8a3a;font-weight:bold">GO</text>
+<text x="770" y="690" text-anchor="middle" style="font-size:15px;fill:#c0392b;font-weight:bold">REFINE</text>
+
+<text x="470" y="774" class="t">AI implementation</text>
+<!-- robot with laptop -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round">
+  <line x1="712" y1="734" x2="712" y2="742"/><circle cx="712" cy="732" r="4" fill="#1f1f1f"/>
+  <rect x="690" y="742" width="44" height="32" rx="10" fill="#fff"/>
+  <rect x="696" y="749" width="32" height="17" rx="7" fill="#1f1f1f"/>
+  <circle cx="706" cy="758" r="3.5" fill="#fff" stroke="none"/><circle cx="718" cy="758" r="3.5" fill="#fff" stroke="none"/>
+  <path d="M728,798 l12,-22 h44 l-10,22 z" fill="#e9e9e9"/>
+  <path d="M684,798 h92" />
+</g>
+<text x="756" y="793" text-anchor="middle" style="font-size:12px">&lt;/&gt;</text>
+<g stroke="#e8642c" stroke-width="3" stroke-linecap="round"><line x1="664" y1="748" x2="676" y2="752"/><line x1="662" y1="762" x2="676" y2="762"/><line x1="664" y1="776" x2="676" y2="772"/><line x1="792" y1="748" x2="780" y2="752"/><line x1="794" y1="762" x2="784" y2="762"/></g>
+
+<!-- Left panel: every tool -->
+<g filter="url(#rough)" fill="none" stroke="#1f4e9c" stroke-width="2.5" stroke-dasharray="10 7">
+  <rect x="40" y="398" width="335" height="404" rx="18"/>
+</g>
+<text x="207" y="440" text-anchor="middle" style="font-size:25px;font-weight:bold" class="bl">EVERY AI TOOL</text>
+<text x="207" y="466" text-anchor="middle" class="xs muted">Claude Code, Codex, Cursor, Copilot</text>
+<g filter="url(#rough)" fill="#fffdf8" stroke="#1f1f1f" stroke-width="2.5">
+  <rect x="58" y="482" width="299" height="66" rx="8"/>
+  <rect x="58" y="560" width="299" height="66" rx="8"/>
+  <rect x="58" y="638" width="299" height="66" rx="8"/>
+  <rect x="58" y="716" width="299" height="66" rx="8"/>
+</g>
+<text x="74" y="510" class="s">Read AGENTS.md: same</text>
+<text x="74" y="535" class="s">commands and boundaries</text>
+<text x="74" y="588" class="s">git pre-commit + commit-msg</text>
+<text x="74" y="613" class="s">run on every commit</text>
+<text x="74" y="666" class="s"><tspan class="cmd">scripts/verify</tspan>: the one</text>
+<text x="74" y="691" class="s">check contract</text>
+<text x="74" y="744" class="s">CI: Verify + Branch flow</text>
+<text x="74" y="769" class="s">(opt-in workflows)</text>
+
+<!-- Right panel: runtime guards -->
+<g filter="url(#rough)" fill="none" stroke="#e8642c" stroke-width="2.5" stroke-dasharray="10 7">
+  <rect x="1065" y="398" width="345" height="404" rx="18"/>
+</g>
+<g filter="url(#rough)" stroke="#e8642c" stroke-width="3" fill="none"><path d="M1092,420 l14,5 v11 q0,12 -14,18 q-14,-6 -14,-18 v-11 z"/></g>
+<text x="1250" y="442" text-anchor="middle" style="font-size:25px;font-weight:bold" class="or">RUNTIME GUARDS</text>
+<text x="1237" y="466" text-anchor="middle" class="xs or">Claude Code hooks · .claude/settings.json</text>
+<g filter="url(#rough)" fill="#fffdf8" stroke="#1f1f1f" stroke-width="2.5">
+  <rect x="1083" y="480" width="309" height="54" rx="8"/>
+  <rect x="1083" y="542" width="309" height="54" rx="8"/>
+  <rect x="1083" y="604" width="309" height="54" rx="8"/>
+  <rect x="1083" y="666" width="309" height="54" rx="8"/>
+  <rect x="1083" y="728" width="309" height="54" rx="8"/>
+</g>
+<!-- guard icons -->
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="2.5" stroke-linejoin="round">
+  <rect x="1097" y="499" width="26" height="22" rx="3" fill="#f2c14e"/><path d="M1102,499 v-6 a8,8 0 0 1 16,0 v6" fill="none"/>
+  <rect x="1096" y="555" width="30" height="26" rx="3" fill="#1f1f1f"/>
+  <path d="M1101,563 l5,4 l-5,4" fill="none" stroke="#fff" stroke-width="2"/><line x1="1109" y1="574" x2="1118" y2="574" stroke="#fff" stroke-width="2"/>
+  <path d="M1098,614 h18 l8,8 v26 h-26 z" fill="#fff"/><path d="M1112,632 l7,2 v6 q0,6 -7,9 q-7,-3 -7,-9 v-6 z" fill="#4a80c8"/>
+  <circle cx="1108" cy="690" r="10" fill="#fff"/><line x1="1115" y1="697" x2="1124" y2="706" stroke-width="3.5"/>
+  <circle cx="1104" cy="755" r="5" fill="#fff"/><circle cx="1122" cy="755" r="5" fill="#fff"/><line x1="1109" y1="755" x2="1117" y2="755"/>
+</g>
+<text x="1140" y="514" class="s">Secret / path guard</text>
+<text x="1140" y="576" class="s">Dangerous bash guard</text>
+<text x="1140" y="638" class="s">Governance file guard</text>
+<text x="1140" y="690" class="s">Fact-check: cited but</text>
+<text x="1140" y="711" class="s">not read</text>
+<text x="1140" y="752" class="s">Commit gate: git hooks</text>
+<text x="1140" y="773" class="s">installed and passing</text>
+<g filter="url(#rough)"><path d="M1065,766 H842" stroke="#e8642c" stroke-width="2.5" stroke-dasharray="9 6" fill="none" marker-end="url(#aro)"/></g>
+<text x="955" y="756" text-anchor="middle" class="xs or">active while</text>
+<text x="955" y="790" text-anchor="middle" class="xs or">the AI works</text>
+
+<!-- Bottom row -->
+<g filter="url(#rough)" fill="#fffdf8" stroke="#1f1f1f" stroke-width="3">
+  <rect x="60" y="828" width="305" height="150" rx="14"/>
+  <rect x="402" y="828" width="305" height="150" rx="14"/>
+  <rect x="744" y="828" width="305" height="150" rx="14"/>
+  <rect x="1086" y="828" width="305" height="150" rx="14"/>
+</g>
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="none">
+  <path d="M365,903 h31" marker-end="url(#ar)"/>
+  <path d="M707,903 h31" marker-end="url(#ar)"/>
+  <path d="M1049,903 h31" marker-end="url(#ar)"/>
+</g>
+<g fill="#1f4e9c"><circle cx="86" cy="852" r="16"/><circle cx="428" cy="852" r="16"/><circle cx="770" cy="852" r="16"/><circle cx="1112" cy="852" r="16"/></g>
+<text x="86" y="860" text-anchor="middle" class="num" style="font-size:19px">10</text>
+<text x="428" y="860" text-anchor="middle" class="num" style="font-size:19px">11</text>
+<text x="770" y="860" text-anchor="middle" class="num" style="font-size:19px">12</text>
+<text x="1112" y="860" text-anchor="middle" class="num" style="font-size:19px">13</text>
+
+<text x="112" y="860" class="t">Verify</text>
+<text x="190" y="860" class="t cmd">scripts/verify</text>
+<text x="80" y="892" class="s">lint / typecheck / tests</text>
+<text x="80" y="920" class="xs muted">The Stop hook runs it before</text>
+<text x="80" y="942" class="xs muted">Claude ends a turn; a failure</text>
+<text x="80" y="964" class="xs muted">sends it back to fix</text>
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="2.5" stroke-linejoin="round">
+  <path d="M330,880 l20,7 v16 q0,17 -20,25 q-20,-8 -20,-25 v-16 z" fill="#e9e9e9"/>
+  <path d="M320,903 l7,7 l13,-14" fill="none" stroke="#1f4e9c" stroke-width="4" stroke-linecap="round"/>
+</g>
+
+<text x="454" y="860" class="t">Review</text>
+<text x="540" y="860" class="t cmd">/ais-review</text>
+<text x="422" y="892" class="s">backend + frontend +</text>
+<text x="422" y="916" class="s">security + QA + architect</text>
+<text x="422" y="944" class="xs muted"><tspan class="cmd">--lite</tspan> for small changes</text>
+<text x="422" y="966" class="xs muted">UI change? <tspan class="cmd">/ais-qa</tspan> in a browser</text>
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="2" fill="#4a80c8">
+  <circle cx="652" cy="884" r="8"/><path d="M640,910 q12,-20 24,0 z"/>
+  <circle cx="684" cy="884" r="8"/><path d="M672,910 q12,-20 24,0 z"/>
+</g>
+
+<text x="796" y="860" class="t">Commit</text>
+<text x="884" y="860" class="t cmd">/ais-commit</text>
+<text x="764" y="892" class="s">pre-commit: branch, lint,</text>
+<text x="764" y="916" class="s">verify, secrets scan</text>
+<text x="764" y="944" class="xs muted">commit-msg: no AI</text>
+<text x="764" y="966" class="xs muted">attribution trailer</text>
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="none">
+  <line x1="930" y1="952" x2="1030" y2="952"/>
+  <circle cx="950" cy="952" r="8" fill="#fff"/><circle cx="985" cy="952" r="8" fill="#fff"/><circle cx="1020" cy="952" r="9" fill="#e8642c"/>
+</g>
+
+<text x="1138" y="860" class="t">Pull request</text>
+<text x="1106" y="892" class="s">CI checks, then human</text>
+<text x="1106" y="916" class="s">review and merge decision</text>
+<text x="1106" y="946" class="xs muted">before a release:</text>
+<text x="1106" y="968" class="xs cmd">/ais-deployment-review</text>
+<g filter="url(#rough)" stroke="#1f1f1f" stroke-width="3" fill="none">
+  <circle cx="1318" cy="936" r="6" fill="#4a80c8"/><circle cx="1318" cy="962" r="6" fill="#4a80c8"/>
+  <path d="M1318,942 v14 M1324,936 q20,0 26,12"/>
+  <circle cx="1362" cy="952" r="15" fill="#fff"/>
+  <path d="M1354,952 l5,5 l11,-12" stroke="#1f4e9c" stroke-width="4" stroke-linecap="round"/>
+</g>
+
+
+<!-- Goal -->
+<g filter="url(#rough)">
+  <rect x="170" y="1000" width="1110" height="66" rx="14" fill="#fdeedd" stroke="#e8642c" stroke-width="3"/>
+  <circle cx="232" cy="1033" r="22" fill="#fff" stroke="#e8642c" stroke-width="5"/>
+  <circle cx="232" cy="1033" r="11" fill="#fff" stroke="#e8642c" stroke-width="5"/>
+  <line x1="232" y1="1033" x2="262" y2="1008" stroke="#1f4e9c" stroke-width="4"/>
+</g>
+<text x="290" y="1044" style="font-size:30px"><tspan class="or" style="font-weight:bold">Goal:</tspan> guide AI safely from specification to reviewed, verified delivery.</text>
+<g fill="#1f4e9c"><path d="M1232,1018 l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4 z"/></g>
+</svg>
+</body></html>

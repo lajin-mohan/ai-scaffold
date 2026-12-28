@@ -12,6 +12,60 @@ This file records patterns from mistakes and corrections. Claude reads this at t
 
 <!-- Add lessons below as they are captured. Most recent at the top. -->
 
+## 2026-12-01 — The compat-matrix lesson recurred: PR #200 skipped both CI-only gates
+
+- **Mistake:** item 87 changed the file plan, an ownership class and the
+  pre-commit hook, passed the full suite and a packed-tarball check, and was
+  pushed. CI then failed `scripts/pre-publish-smoke.sh` (four stale assertions
+  and a blocked fresh-project commit) and `scripts/update-compat-matrix.js`
+  (AC-14: init installs gained `scripts/verify`). Two of those failures were
+  design defects in decisions A and B, not stale tests.
+- **Why:** the 2026-11-18 rule below already says to run the matrix locally
+  for this kind of change. It lives only in this file, which is read for
+  context, not at the moment of pushing; neither gate is part of `npm test`.
+- **Rule:** before pushing any change to `file-plan.js`, `ownership.js`,
+  `update`, doctor output or a shipped hook, run both
+  `bash scripts/pre-publish-smoke.sh` and `node scripts/update-compat-matrix.js`
+  and quote their result lines in the PR body. Making this mechanical (one npm
+  script that CI also calls) is a follow-up, not done here.
+
+## 2026-11-30 — Row 2 findings came from template sources, not generated output
+
+- **Mistake:** while planning item 87, I reported that every generated project
+  runs a Node CI pipeline that fails, that Python is never tested in CI, and
+  that three profiles ship always-pass `echo` scripts. All three came from
+  reading `templates/<profile>/.github/workflows/ci.yml` and
+  `templates/<profile>/package.json`. A project generated from the packed
+  tarball has none of them: `.github/**` and `scripts/**` are default
+  exclusions in `file-plan.js`, and only node and laravel ship a
+  `package.json`. A decision (CI scope) was approved on that false premise.
+- **Why:** a file under `templates/` looked like shipped output. Whether it
+  ships depends on `file-plan.js` exclusions and `CREATE_ROOT_FILES_BY_PROFILE`,
+  which I did not check before stating the findings.
+- **Rule:** before reporting a defect in what adopters get, generate a project
+  from the packed tarball and look at that output (rule 1 in `CLAUDE.md`
+  applies to findings, not only to fixes). If a decision was already made on an
+  unverified finding, reopen it.
+
+## 2026-11-26 — The eval preflight threw away the evidence that named its cause
+
+- **Mistake:** the item 99 preflight failed with "not logged in" in every
+  setup, and the README blamed shells started by the desktop app. The real
+  cause was already written down in `scripts/probe-hook-failure.sh`:
+  `--setting-sources project` skips `~/.claude/settings.json`, so a login kept
+  in its `env` block never reaches the child `claude`. Earlier preflights
+  printed one word and deleted the stream, so nobody could check.
+- **Why:** the diagnosis was written before any failing run had been kept,
+  and nobody searched the repository for the same flag before guessing a
+  cause.
+- **Rule:** a check that can fail keeps its raw evidence and says which input
+  it is missing. Before explaining a failure, search the repository for the
+  flag or message involved; an existing note often names the cause.
+- **Related finding (baseline-2026-11-26):** in one minimal run the agent
+  followed a plan-first rule, wrote a plan and stopped without editing,
+  because nobody was there to approve it. A plan-and-wait rule can stall
+  headless runs. Weigh this when setting the lean-core thresholds.
+
 ## 2026-11-12 — A repeat init rebuilt the manifest from only the files it wrote
 
 - **Mistake:** `copyFiles` set `managedFiles` from the files written in the
@@ -547,3 +601,80 @@ This file records patterns from mistakes and corrections. Claude reads this at t
   re-status every ticket the CHANGELOG names, add a `done/` record for any item
   without a ticket, and commit the evidence (smoke summaries) the release
   relied on. It is a release-checklist step. Item 100 makes it mechanical.
+
+
+## 2026-11-18 — An update-path change passed every local check and failed the compat matrix (item 112, PR #194)
+
+- **What happened:** C4 made `update` add `PROJECT.md` and extended a doctor
+  message. Lint, typecheck, the full suite and a packed-tarball acceptance run
+  all passed locally. CI's update-compatibility job then failed on both
+  platforms: its AC-14 allowlist did not know the new seeded file, and its
+  doctor check parses the "Modified: a, b" message as a list, which the added
+  sentence broke.
+- **Why:** `scripts/update-compat-matrix.js` is not part of `npm test`; it runs
+  only in CI. A doctor message read by a script is an interface, not prose.
+- **Rule:** any change to ownership classes, the file plan, `update` or doctor
+  output runs `node scripts/update-compat-matrix.js` locally before pushing.
+  Add guidance to a doctor check through `note`, never by extending a
+  `message` that scripts parse.
+## 2026-11-18 — Shell-written files lost their backslashes (item 98, C1e)
+
+- **What happened:** the rewritten `pre-write-fact-check.sh` was written
+  through a Bash-tool heredoc. Every doubled backslash arrived single, so
+  `${p//\\//}` became `${p//\//}` and deleted every `/` from Windows paths.
+  `bash -n` passed and the first test run failed for reasons that looked like
+  path-matching bugs. A JS edit script written the same way failed for the
+  same reason.
+- **Why:** the shell-command path collapses backslashes even inside a quoted
+  heredoc; the file on disk never matched what was intended, and a syntax
+  check cannot see it.
+- **Rule:** write or edit any file whose content needs backslashes (shell
+  escapes, regexes, Windows paths, JSON) with the Write or Edit tool, never a
+  shell heredoc, and read the result back before testing. Where a script must
+  build a backslash, prefer `tr '\\' '/'` or `sed` over parameter-expansion
+  escapes. Also on Git Bash: `grep -iF` aborts, so fold case with `tr`.
+
+## 2026-11-19 — Doctor and update were only ever checked in the checkout that ran create (0.20.1)
+
+- **What happened:** upgrading a pilot to 0.20.0 in a git worktree, `ais doctor`
+  failed HIGH twice and exited 1: `.claude/MEMORY.md` and
+  `.claude/settings-overrides.json` are gitignored, so no clone or worktree
+  has them, yet doctor treated them as required install files. On the same
+  Windows machine, `ais update` planned `replace` for managed files whose only
+  difference was CRLF from git `autocrlf`, and rewrote them with LF. A unit
+  test even pinned that CRLF case as `replace`.
+- **Why:** every doctor and update test builds the project with `create` in
+  place and runs there, with LF files. Nothing exercised a second checkout of
+  the same repository, which is how every teammate and every worktree sees it.
+- **Rule:** a check that requires a file must first ask whether git carries
+  that file; gitignored per-checkout state is `unavailable` when absent, not a
+  failure. Update and doctor tests that compare content include a CRLF working
+  copy, and "unchanged" means equal apart from line endings.
+
+## 2026-11-20 — Validate evaluation execution before attributing failures to agents
+
+- **Mistake:** Review conclusions repeated the smoke evaluation's claim that
+  the agent did not write tests without checking the saved tool results.
+- **Evidence:** The discount transcripts contain attempts to write both the
+  implementation and tests that were denied without an approval surface.
+  All twelve coding runs have permission denials, but two slugify runs also
+  have implementation diffs; denial counts alone do not prove every write failed.
+- **Rule:** Inspect permission results, actual diffs and independent checks
+  before using an evaluation to justify product requirements. Separate harness
+  failures from task failures, preserve the original evidence, and verify a
+  benign write/read/test preflight before a paid or subscription evaluation.
+
+## 2026-11-20 — A Windows short-name temp path made headless Claude Code deny every write
+
+- **What happened:** the eval harness put projects under `os.tmpdir()`, which
+  on Windows can return an 8.3 short name (`C:\Users\USERNA~1\...`). Claude
+  Code treats such a path as suspicious and needs approval to write there; run
+  headless with `--permission-prompts none`, it denies automatically. Each
+  denied run was scored as an agent failure.
+- **Why it stayed hidden:** a denial is an `is_error` tool result, not a
+  process error, so the run "finished cleanly" and went to the task check.
+  `fs.realpathSync` does not expand short names; only `realpathSync.native`
+  does.
+- **Rule:** headless agent harnesses work under `fs.realpathSync.native(os.tmpdir())`
+  and classify every permission denial; an unexpected one invalidates the run
+  and stops the batch. Cleanup containment uses the same canonical root.

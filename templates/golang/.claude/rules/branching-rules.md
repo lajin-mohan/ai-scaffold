@@ -219,6 +219,10 @@ shipped inert deliberately — the scaffold does not add workflows to a repo
 uninvited, so it cannot collide with existing CI or surprise an `ais init`
 into an established project.
 
+`.ai-scaffold/ci/verify.yml` ships the same way. It runs `scripts/verify`, the
+checks the `pre-commit` hook runs, on every pull request. Copy it into
+`.github/workflows/` and require **Verify** alongside **Branch flow**.
+
 ### The three layers, and what each is worth
 
 | Layer | Catches | Can be bypassed? |

@@ -82,6 +82,22 @@ ais init ./my-existing-project --profile node --yes
 ais init --dry-run
 ```
 
+If the repository already has a `CLAUDE.md` or `AGENTS.md`, `init` connects to
+it rather than skipping it:
+
+- An existing `CLAUDE.md` gets a short `## AI Scaffold` section appended that
+  imports the shared instructions, once. The rest of the file and its line
+  endings are unchanged. A symbolic link is reported and not edited.
+- An existing `AGENTS.md` is kept. The shared instructions go to
+  `.ai-scaffold/AGENTS.md`, and `CLAUDE.md` imports that path. The location is
+  recorded in `.ai-scaffold.json` (`install.agentsCore`), so a repeat `init`
+  and `ais update` keep using it.
+- `--force` overwrites both files with the scaffold's versions, as before.
+
+`--json` output includes `claudeImport`: `{ action, core }`, where `action` is
+`add`, `present`, `symlink` or `scaffold-writes`, and `core` is where the shared
+instructions go.
+
 Options are the same as `create` (minus `--no-git`; `init` never touches git),
 including `--dry-run`, `--json`, `--force`, `--profile`, and all identity/stack
 flags. With requirements:
@@ -128,6 +144,8 @@ It also reports **effective** governance rather than configured intent:
 | Administrator bypass | Can an administrator override that protection? |
 | Pre-commit hook | Is `.git/hooks/pre-commit` really installed and executable — not merely wired in `.claude/settings.json`? |
 | Commit-msg hook | Is `.git/hooks/commit-msg` installed and executable? Both hook checks also fail when `.claude/hooks/<hook>` is committed without the executable bit, which makes Linux and macOS clones skip it. |
+| Project context | Does `CLAUDE.md` import `PROJECT.md`, and does the file exist? If not, prints the line to add. Medium. |
+| Security floor | Does `claudeMdExcludes` in `.claude/settings.json`, `.claude/settings.local.json` or `~/.claude/settings.json` remove `AGENTS.md`, `security-rules.md` or `branching-rules.md`? High: fails the run. Removing any other scaffold rule is a medium warning. |
 | Claude Code version | Is `claude --version` 2.1.295 or later? Older versions ignore the security hooks' `onFailure: "block"`, so a guard that times out or crashes lets the tool call through. Below the minimum is a medium failure (no change to the exit code); Projects without Claude Code get no line: the scaffold works with any agent. `claude` found but reporting no version is `unavailable`. For an npm install on Windows, where only `claude.cmd` is on PATH, `doctor` runs the `claude.exe` that shim wraps, without a shell. |
 
 The hook check is local and needs no network. The three GitHub checks use the
@@ -180,7 +198,9 @@ for `pass`.
 
 `unavailable` means verification was attempted and could not produce evidence —
 `gh` is missing, unauthenticated, or lacks permission; there is no GitHub remote;
-the budget expired; or the API returned a 200 without the field. It is never a
+the budget expired; the API returned a 200 without the field; or a per-checkout
+file listed in `.gitignore` (`.claude/MEMORY.md`, `.claude/settings-overrides.json`)
+is absent, as in a fresh clone or a git worktree. It is never a
 skip and never a pass: a check that could not read `bypass_actors` reports
 `unavailable`, not "no bypass". Each one names the single action that would make
 it available.
@@ -292,6 +312,7 @@ interrupted update, or a rolled-back apply.
 |---|---|
 | `0` | Success |
 | `1` | Failure — including `doctor` critical/high findings and `export-context` finding nothing to back up |
+| `2` | `update` only: there is something for you to merge — a preview found conflicts, or an apply wrote `.ais-new` files. Not an error; nothing was lost |
 
 `doctor` exits `0` when a check is `unavailable` and no check failed: being
 unable to verify is an environment problem the user may not control, while a
