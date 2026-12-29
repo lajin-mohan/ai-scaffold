@@ -24,7 +24,15 @@ export const VERSION_MIGRATIONS = [];
 export const RETIRED_SETTINGS = Object.freeze({
   // Item 80: UserPromptSubmit has no matcher, so this ran the full check suite
   // on every prompt; lint and tests now run at commit time (pre-commit).
-  hooks: ['UserPromptSubmit .claude/hooks/pre-review.sh'],
+  // Item 83: the token budget guard estimated context from the transcript's
+  // byte size, which only grows — compaction does not shrink the file — so a
+  // long session blocked Read and Edit permanently and the /compact it advised
+  // could not clear it. No hook input reports context fill, so it is removed
+  // rather than retuned.
+  hooks: [
+    'UserPromptSubmit .claude/hooks/pre-review.sh',
+    'PreToolUse .claude/hooks/token-budget-guard.sh',
+  ],
   rules: [
     'Bash(.claude/hooks/pre-review.sh)',
     'Bash(chmod +x .claude/hooks/pre-commit .claude/hooks/pre-commit-secrets .claude/hooks/pre-review.sh .claude/hooks/pre-write-fact-check.sh .claude/hooks/post-write-console-warn.sh .claude/hooks/pre-bash-quality-gate.sh .claude/hooks/pre-secret-guard.sh .claude/hooks/pre-dangerous-bash-guard.sh .claude/hooks/governance-file-guard.sh)',

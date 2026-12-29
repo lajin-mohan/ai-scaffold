@@ -43,7 +43,6 @@ the settings file).
 |---|---|---|---|---|
 | `pre-secret-guard.sh` | PreToolUse `Read\|Grep\|Glob\|Edit\|Write\|MultiEdit` | **Enforces** (exit 2) | 5 s | Claude tools cannot read or write secret-bearing files; templates (`.env.example`) stay readable |
 | `pre-dangerous-bash-guard.sh` | PreToolUse `Bash` | **Enforces** | 5 s | Destructive shell and git-history commands are blocked |
-| `token-budget-guard.sh` | PreToolUse, read/edit tools | Enforces at 500K est-tokens, warns at 300K | 5 s | Very long sessions stop instead of degrading |
 | `pre-bash-quality-gate.sh` | PreToolUse `Bash` | Blocks `git commit` when the git `pre-commit`/`commit-msg` hooks are not installed (C1c, 2026-11-18; previously ran the whole pre-commit under 60 s) | 10 s | Commits made through Claude are checked by git's own hooks |
 | `governance-file-guard.sh` | PreToolUse, read/edit tools | Warns | 5 s | Edits to governance files are flagged |
 | `pre-write-fact-check.sh` | PreToolUse `Edit\|Write\|MultiEdit` | Warns (strict mode blocks) | 10 s | Edits to cited-but-unread files are flagged |
@@ -115,7 +114,6 @@ says malformed input must never become a successful enforcement result.
 |---|---|---|
 | `pre-secret-guard.sh` | **block** | Security boundary; failing open leaks secrets |
 | `pre-dangerous-bash-guard.sh` | **block** | Security boundary; failing open allows destructive commands |
-| `token-budget-guard.sh` | continue | A broken budget guard should not lock every read and edit; worst case is a long session |
 | `pre-bash-quality-gate.sh` | continue | git's own `pre-commit` hook runs the same checks at commit time for every tool |
 | warn-only hooks | continue | A crashed warning must not become a block |
 

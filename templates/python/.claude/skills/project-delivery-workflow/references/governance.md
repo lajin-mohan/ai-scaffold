@@ -26,7 +26,6 @@ This file is the **enforcement layer** — it tells you *what happens when rules
 | Plan-and-confirm skipped | `ai-coding-rules.md` §2 | BLOCK in any review |
 | Missing verification | `ai-coding-rules.md` §5 | BLOCK — cannot claim done without evidence |
 | Half-implementation | `ai-coding-rules.md` P1-P8 | BLOCK — no stubs, no TODOs without tickets |
-| Token budget exceeded | `.claude/hooks/token-budget-guard.sh` | Warns at 300K est-tokens, blocks at 500K |
 
 > **Hook enforcement principle:** Where a rule can be checked deterministically
 > (file existence, diff contents, command shape), a PreToolUse/PostToolUse hook
@@ -115,17 +114,6 @@ These actions require **explicit human approval** — "go", "yes", "approved", o
 - Access `.env`, production config, or any file containing secrets
 - Modify `.claude/settings.json` (ask the user first)
 - Override branch protection rules
-
----
-
-## Token Budget
-
-`.claude/hooks/token-budget-guard.sh` runs before Read, Grep, Glob and edit tools:
-
-- **300K est-tokens of transcript:** warns and lets the call proceed.
-- **500K est-tokens:** blocks the call. `ECC_TOKEN_BUDGET_WARN_ONLY=1` turns the block into a warning.
-
-Thresholds are set by `ECC_TOKEN_BUDGET_WARN_TOKENS` and `ECC_TOKEN_BUDGET_BLOCK_TOKENS`.
 
 ---
 
