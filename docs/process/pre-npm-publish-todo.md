@@ -122,10 +122,10 @@ modernization; UX add-on (114); then the 2026-11-05 rows 6–11.
 Evidence: [effectiveness review 2026-12-14](effectiveness-review-2026-12-14.md).
 The approved order above is unchanged until accepted; no ticket status changes.
 
-1. **Release 0.21.0 now** with rows 1–2 as they stand on `dev` (#197–#202),
-   row 5, and removal of the picomatch exception. The advisory was withdrawn on
-   2026-11-18, so the 2026-12-18 review date cannot fail CI; removal is cleanup,
-   not a deadline (corrected 2026-12-15).
+1. **Release 0.21.0: done 2026-12-25** (`npm view` shows 0.21.0). Removing the
+   picomatch exception was not included. The advisory was withdrawn on
+   2026-11-18, so its passed 2026-12-18 review date does not fail CI; remove it
+   as cleanup (updated 2026-12-29).
 2. **Locate the overhead, then cut it.** On the 0.20.1 baseline the full scaffold
    used 2.3–3.9× native input at an equal pass rate (n=2). Split it with
    `/context` per setup, then do row 3 (lean core) together with item 90's cut
