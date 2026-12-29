@@ -165,9 +165,12 @@ part ships early as 79a)*
   references; (3) then delete the 4 aliases.
 - Also delete `.claude/roles/` (nothing reads it; routing was "planned for
   Phase 3"), `jira-sync.py` and `notify-review.py` (shipped but never wired),
-  `token-budget-guard.sh` (it measures transcript size, which keeps growing
-  after compaction, then blocks Read and Edit; native auto-compaction covers
-  this), and `pre-write-fact-check.sh` (warn-only transcript heuristic).
+  and `pre-write-fact-check.sh` (warn-only transcript heuristic).
+  `token-budget-guard.sh` is **done** (2026-12-25): it measured transcript
+  size, which keeps growing after compaction, so a long session blocked Read
+  and Edit permanently — observed live, and the cause of the Windows CI failure
+  at `aa1933f`. Removed from all six copies and retired through `ais update`;
+  native auto-compaction covers the original intent.
 - Per D8: delete `pre-bash-quality-gate.sh` (it repeats the git pre-commit hook
   that `create` already installs, and also re-runs on every `git push`);
   replace `post-write-console-warn.sh` with each profile's lint rule (`no-console`,
