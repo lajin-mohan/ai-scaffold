@@ -32,7 +32,6 @@ Instructions are requests, not controls.
 | `post-write-console-warn.sh`: new debug output | Reports after the edit | No | No | No | No |
 | `stop-verify.sh`: `scripts/verify` before Claude finishes a turn | Yes, see limits | No | No | No | No |
 | `governance-file-guard.sh`: governance files read or edited | Warns | No | No | No | No |
-| `token-budget-guard.sh`: session size | Warns at 300K, blocks at 500K | No | No | No | No |
 | Instructions in `AGENTS.md` and rules | Read | Read | Read | Read through its instruction file | Depends on the harness |
 
 "No" means AI Scaffold ships nothing for that tool. The tool may have its own
