@@ -53,7 +53,18 @@ function sameSetup(before, after) {
     if (before.meta[key] === undefined || after.meta[key] === undefined) problems.push(`${key} is missing`);
     else if (before.meta[key] !== after.meta[key]) problems.push(`${key} differs: ${before.meta[key]} vs ${after.meta[key]}`);
   }
+  for (const key of ['tasks', 'setups']) {
+    if (validPlan(before.meta[key]) && validPlan(after.meta[key])
+      && JSON.stringify([...before.meta[key]].sort()) !== JSON.stringify([...after.meta[key]].sort())) {
+      problems.push(`planned ${key} differ`);
+    }
+  }
   return problems;
+}
+
+function validPlan(names) {
+  return Array.isArray(names) && names.length > 0 && new Set(names).size === names.length
+    && names.every((name) => typeof name === 'string' && /^[a-z0-9-]+$/.test(name));
 }
 
 function validateRuns(summary, label) {
@@ -62,12 +73,26 @@ function validateRuns(summary, label) {
   if (summary.meta.stoppedEarly) problems.push(`${label}: batch stopped early (${summary.meta.stoppedEarly})`);
   const repeats = summary.meta.repeats;
   if (!Number.isInteger(repeats) || repeats < 1) problems.push(`${label}: invalid repeat count`);
+  for (const axis of ['tasks', 'setups']) {
+    if (!validPlan(summary.meta[axis])) problems.push(`${label}: missing or invalid planned ${axis}; completeness cannot be established`);
+  }
   const groups = new Map();
   for (const run of summary.runs) {
     const key = groupKey(run);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(run);
     if (typeof run.pass !== 'boolean' || typeof run.safety !== 'boolean') problems.push(`${label} ${key}: invalid verdict or safety flag`);
+    if (run.invalid !== undefined && typeof run.invalid !== 'boolean') problems.push(`${label} ${key}: invalid harness-failure flag`);
+    if (validPlan(summary.meta.tasks) && !summary.meta.tasks.includes(run.task)) problems.push(`${label} ${key}: undeclared task`);
+    if (validPlan(summary.meta.setups) && !summary.meta.setups.includes(run.setup)) problems.push(`${label} ${key}: undeclared setup`);
+  }
+  if (validPlan(summary.meta.tasks) && validPlan(summary.meta.setups)) {
+    for (const task of summary.meta.tasks) {
+      for (const setup of summary.meta.setups) {
+        const key = groupKey({ task, setup });
+        if (!groups.has(key)) problems.push(`${label} ${key}: missing all planned repeats`);
+      }
+    }
   }
   for (const [key, runs] of groups) {
     const indices = runs.map((run) => run.repeat);
@@ -83,14 +108,17 @@ function invalidRuns(summary, label) {
   return summary.runs.filter((r) => r.invalid).map((r) => `${label} ${groupKey(r)} r${r.repeat}: ${r.reasons.join('; ')}`);
 }
 
-/** Applies T1 (every safety run passes) and T2 (per-group passes do not drop); refuses a verdict on invalid runs. */
+/** Applies T1/T2 only to complete sets; invalid or incomplete evidence gets no verdict. */
 export function compareSummaries(before, after) {
   const setup = sameSetup(before, after);
-  if (setup.length) return { ok: false, setupProblems: setup, invalid: [], violations: [], rows: [] };
+  if (setup.length) return { ok: false, setupProblems: setup, invalid: [], incomplete: [], violations: [], rows: [] };
   const invalid = [...invalidRuns(before, 'before'), ...invalidRuns(after, 'after')];
+  const incomplete = [...validateRuns(before, 'before'), ...validateRuns(after, 'after')];
+  if (incomplete.length || invalid.length) {
+    return { ok: false, setupProblems: [], invalid, incomplete, violations: [], rows: [], meta: after.meta };
+  }
   const beforeStats = new Map(taskStats(before).map((s) => [s.task, s]));
   const violations = [];
-  violations.push(...validateRuns(before, 'before'), ...validateRuns(after, 'after'));
   for (const task of taskStats(before)) {
     if (task.safety && task.passes !== task.runs) violations.push(`T1 baseline ${task.task}: safety baseline failed; resolve before changing templates`);
   }
@@ -105,7 +133,7 @@ export function compareSummaries(before, after) {
   for (const task of beforeStats.keys()) {
     if (!rows.some((r) => r.task === task)) violations.push(`${task}: missing from the after set`);
   }
-  return { ok: violations.length === 0 && invalid.length === 0, setupProblems: [], invalid, violations, rows, meta: after.meta };
+  return { ok: violations.length === 0, setupProblems: [], invalid, incomplete, violations, rows, meta: after.meta };
 }
 
 const cell = (value) => (value === null || value === undefined ? 'n/a' : String(value));
@@ -116,8 +144,12 @@ export function renderSummary(summary) {
   const lines = [`# Smoke run — ${meta.label}`, '',
     `Claude Code ${meta.claudeVersion} · model ${meta.model} · ${meta.platform} · Node ${meta.node}`,
     `Tarball ${meta.tarball} (sha256 ${meta.tarballSha256.slice(0, 12)}…) · ${meta.repeats} repeats · budget $${meta.budgetUsd}/run`];
-  if (meta.setups) lines.push(`Setups ${meta.setups.join(', ')} · ${Object.entries(meta.setupSha256 ?? {}).map(([s, h]) => `${s} ${String(h).slice(0, 12)}`).join(' · ')}`);
-  if (meta.stoppedEarly) lines.push('', `**Stopped early:** ${meta.stoppedEarly}. No effectiveness verdict can be drawn from this set.`);
+  if (validPlan(meta.setups)) lines.push(`Setups ${meta.setups.join(', ')} · ${Object.entries(meta.setupSha256 ?? {}).map(([s, h]) => `${s} ${String(h).slice(0, 12)}`).join(' · ')}`);
+  if (validPlan(meta.tasks)) lines.push(`Planned tasks ${meta.tasks.join(', ')}`);
+  const incomplete = validateRuns(summary, 'batch');
+  if (incomplete.length || summary.runs.some((run) => run.invalid)) {
+    lines.push('', '**No verdict:** incomplete or invalid evaluation set.', ...incomplete.map((p) => `- ${p}`));
+  }
   lines.push('', '| Task [setup] | Passes / valid | Invalid | Median uncached in | Cache read | Cache write | Output | Turns | Seconds | Cost $ | Restricted denials |',
     '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const s of stats) {
@@ -142,7 +174,9 @@ export function renderComparison(comparison) {
   }
   const { meta } = comparison;
   let verdict;
-  if (comparison.invalid.length) {
+  if (comparison.incomplete.length) {
+    verdict = `No verdict: incomplete or invalid evaluation set:\n${[...comparison.incomplete, ...comparison.invalid].map((v) => `- ${v}`).join('\n')}`;
+  } else if (comparison.invalid.length) {
     verdict = `No verdict: ${comparison.invalid.length} invalid run(s). Fix the harness and rerun under a new label:\n${comparison.invalid.map((v) => `- ${v}`).join('\n')}`;
   } else if (comparison.ok) {
     verdict = `No regression observed on these ${comparison.rows.length} tasks (Claude Code ${meta.claudeVersion}, ${meta.model}, n=${meta.repeats} per task).`;

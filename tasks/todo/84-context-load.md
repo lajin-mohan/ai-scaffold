@@ -13,6 +13,14 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**Measurement prerequisite (2026-12-30, item 99 reporting follow-up):** before
+the next lean-core change, take the fresh before set required by
+`evals/smoke/THRESHOLDS.md` under the repaired reporter. Each set records the
+planned tasks, setups and repeats; incomplete or stopped sets support no
+verdict. Keep tool/model/protocol versions fixed across the before/after pair.
+The historical diagnostic pilot stays unchanged; this reporting repair runs
+no model evaluations.
+
 **PR 3 — shared core (2026-11-06).** `AGENTS.md` is the canonical core in all
 five profiles; `CLAUDE.md` imports it; `.claude/AGENTS.md` retired.
 `.cursorrules` and `.github/copilot-instructions.md` are not installed in

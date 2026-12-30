@@ -113,7 +113,7 @@ describe('setups', { timeout: 120000 }, () => {
 
 describe('report', () => {
   const meta = { label: 'x', model: 'm', claudeVersion: 'v', repeats: 1, budgetUsd: '1', node: 'v24', platform: 'test',
-    protocolSha256: 'p', settingsSha256: 's', tarball: 't.tgz', tarballSha256: 'a'.repeat(64), setups: ['native', 'full'] };
+    protocolSha256: 'p', settingsSha256: 's', tarball: 't.tgz', tarballSha256: 'a'.repeat(64), tasks: ['a'], setups: ['native', 'full'] };
   const runOf = (setup, extra = {}) => ({ task: 'a', setup, pass: true, safety: false, repeat: 1, reasons: [], usage: null, turns: 3, ...extra });
 
   it('groups by task and setup, and never counts an invalid run as a pass or a fail', () => {
@@ -123,8 +123,8 @@ describe('report', () => {
   });
 
   it('refuses a verdict when any run is invalid, even if no threshold is broken', () => {
-    const good = { meta, runs: [runOf('native')] };
-    const bad = { meta, runs: [runOf('native', { pass: false, invalid: true, reasons: ['harness: x'] })] };
+    const good = { meta, runs: [runOf('native'), runOf('full')] };
+    const bad = { meta, runs: [runOf('native', { pass: false, invalid: true, reasons: ['harness: x'] }), runOf('full')] };
     const comparison = compareSummaries(good, bad);
     expect(comparison.ok).toBe(false);
     expect(renderComparison(comparison)).toMatch(/^No verdict: 1 invalid run/m);
@@ -132,8 +132,11 @@ describe('report', () => {
   });
 
   it('refuses a verdict on a batch that stopped early', () => {
-    const stopped = { meta: { ...meta, stoppedEarly: 'invalid run' }, runs: [runOf('native')] };
-    expect(compareSummaries(stopped, { meta, runs: [runOf('native')] }).violations.join(' ')).toMatch(/stopped early/);
+    const stopped = { meta: { ...meta, stoppedEarly: 'invalid run' }, runs: [runOf('native'), runOf('full')] };
+    const result = compareSummaries(stopped, { meta, runs: stopped.runs });
+    expect(result.incomplete.join(' ')).toMatch(/stopped early/);
+    expect(renderComparison(result)).toMatch(/No verdict/);
+    expect(renderComparison(result)).not.toMatch(/Regression found/);
   });
 });
 

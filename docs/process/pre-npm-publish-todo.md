@@ -87,6 +87,14 @@ files planned, 0.19.0 → 0.20.0.
 
 ### 0.22.0 — "Light by default, Claude Code and Codex verified" (team-ready)
 
+**Item 99 reporting follow-up (2026-12-30):** the harness now records its
+planned task/setup/repeat matrix and refuses effectiveness verdicts for missing,
+duplicate, undeclared, invalid or stopped runs. Historical results are retained;
+summaries without the task plan are viewable but cannot establish completeness.
+This changes the protocol hash, so row 3 uses fresh before/after sets under the
+existing lean-core thresholds. No model evaluations run as part of the repair;
+item 99 and the team-ready evidence gates remain open.
+
 | Items | Content |
 |---|---|
 | **90** | About 8 default commands; process, UX and compliance as opt-in packs; review depth by risk. Acceptance adds explicit criteria for review precision: findings checked against the diff before they are reported, and a false-finding rate recorded on the pilot tasks |

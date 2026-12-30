@@ -69,7 +69,16 @@ node scripts/eval-smoke.js compare evals/smoke/results/<before>/summary.json eva
 It refuses to compare runs with a different model, Claude Code version, repeat
 count or budget, applies thresholds T1 and T2 per task and setup, and exits
 non-zero on a regression. It gives no verdict at all when either set has an
-invalid run or stopped early.
+invalid run or stopped early. New summaries record the planned tasks, setups
+and repeats before execution. Both sets must contain that entire matrix
+exactly once per cell; missing groups, duplicate repeats and undeclared runs
+give **No verdict** and a non-zero exit status, rather than a quality verdict.
+
+Historical summaries without `meta.tasks` remain readable, but cannot prove
+that every planned task ran and are rejected for comparison. Keep those
+records unchanged. Use fresh before/after sets from the same repaired protocol,
+as specified in the lean-core section of THRESHOLDS.md; do not retrofit a plan
+inferred from the runs that happened to survive.
 
 ## Adding a task
 
