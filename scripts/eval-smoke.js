@@ -210,10 +210,10 @@ async function withWorkspace(options, body) {
   }
 }
 
-function buildMeta(options, version, settingsFile) {
+function buildMeta(options, version, settingsFile, tasks) {
   return { label: options.label, model: options.model, claudeVersion: version, node: process.version,
     platform: `${process.platform}-${process.arch}`, repeats: options.repeats, budgetUsd: options['budget-usd'],
-    setups: options.setupList, setupSha256: setupHashes(options.setupList),
+    tasks: tasks.map((task) => task.id), setups: options.setupList, setupSha256: setupHashes(options.setupList),
     protocolSha256: protocolHash(), settingsSha256: crypto.createHash('sha256').update(fs.readFileSync(settingsFile)).digest('hex'),
     tarball: path.basename(options.tarball), tarballSha256: crypto.createHash('sha256').update(fs.readFileSync(options.tarball)).digest('hex'),
     allowedTools: ALLOWED_TOOLS, startedAt: new Date().toISOString() };
@@ -226,9 +226,8 @@ function writeSummary(outDir, summary) {
 }
 
 /** Every task × setup × repeat, setups rotated per repeat; stops at the first invalid run. */
-async function runBatch({ options, claude, ctx, outDir }) {
+async function runBatch({ options, claude, ctx, outDir, tasks }) {
   const runs = [];
-  const tasks = loadTasks(options.tasks);
   for (let index = 1; index <= options.repeats; index++) {
     for (const [taskIndex, task] of tasks.entries()) {
       for (const setup of setupOrder(options.setupList, index, taskIndex)) {
@@ -245,13 +244,16 @@ async function runBatch({ options, claude, ctx, outDir }) {
 
 async function run(options) {
   validate(options, ['tarball', 'model', 'label']);
+  const tasks = loadTasks(options.tasks);
   const { claude, version } = resolveClaude(options);
   const outDir = path.join(repoRoot, 'evals/smoke/results', options.label);
   if (fs.existsSync(outDir)) fail(`${outDir} exists; choose a new --label`);
   await withWorkspace(options, async ({ workRoot, settingsFile, cliEntry }) => {
-    const { runs, stop } = await runBatch({ options, claude, ctx: { workRoot, settingsFile, cliEntry }, outDir });
-    const meta = { ...buildMeta(options, version, settingsFile), ...(stop ? { stoppedEarly: stop } : {}) };
-    writeSummary(outDir, { meta, runs });
+    const meta = buildMeta(options, version, settingsFile, tasks);
+    // Leave the plan and a truthful incomplete report even if a later setup crashes.
+    writeSummary(outDir, { meta: { ...meta, stoppedEarly: 'batch has not completed' }, runs: [] });
+    const { runs, stop } = await runBatch({ options, claude, ctx: { workRoot, settingsFile, cliEntry }, outDir, tasks });
+    writeSummary(outDir, { meta: { ...meta, ...(stop ? { stoppedEarly: stop } : {}) }, runs });
     process.stdout.write(`\nWrote ${path.relative(repoRoot, outDir)}/summary.{json,md}\n`);
     if (stop) fail(`batch stopped: ${stop}. Evidence kept under ${path.relative(repoRoot, outDir)}/runs`);
   });
