@@ -152,3 +152,25 @@ Verdict wording: if L3, L6 and L7 hold, "No regression observed on these three
 tasks with the lean core (Claude Code <version>, <model>, n=3 per task,
 setup full)." Otherwise, list each failing rule and task. L8 never supports a
 quality claim, and a lower cost is reported as "lower on these runs".
+
+## Reporting completeness — 2026-12-30, before any new evaluation
+
+This repairs enforcement of P1 and L3; it does not change task acceptance or
+the T1/T2 pass thresholds. The runner records `meta.tasks`, `meta.setups` and
+`meta.repeats` from the selected plan before starting agent runs. Each summary
+must contain exactly one run per planned task/setup/repeat cell, with no
+undeclared tasks or setups. Both comparison sets must declare the same plan
+(ordering may differ).
+
+Missing or duplicate cells, absent or invalid plan metadata, invalid runs and
+early stops give **No verdict**, including stops without an invalid-run flag.
+They are incomplete evidence, not a task-quality regression. CLI comparisons
+exit non-zero in these cases. Only a complete valid comparison can yield a
+regression or no-regression verdict.
+
+Older summaries are preserved and remain viewable. Without recorded task-plan
+metadata they cannot establish completeness and are not accepted for comparison.
+Do not infer or backfill their plan from observed runs. This change updates the
+protocol hash; L1 already requires fresh before and after sets under one fixed
+protocol before the lean-core comparison. No model evaluations accompany this
+reporting repair.

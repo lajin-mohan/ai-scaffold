@@ -13,6 +13,14 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 
 ## [Unreleased]
 
+### Fixed
+- **Item 99 evaluation reporting (maintainer tooling, not shipped):** new
+  batches record the planned task/setup/repeat matrix before execution.
+  Missing or duplicate runs, undeclared tasks/setups and stopped batches now
+  produce **No verdict** rather than an effectiveness claim. Historical
+  summaries without a recorded task plan remain viewable but are rejected for
+  comparison. Original results are unchanged; no model evaluations were run.
+
 ## [0.21.0] - 2026-12-25
 
 ### Added
