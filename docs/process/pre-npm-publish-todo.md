@@ -102,6 +102,12 @@ unpublished post-117A artifact for future fresh comparisons. The old pilot stays
 historical. No model sessions, runtime implementation or default changes are
 authorized; the fresh-before/safety gate remains outstanding.
 
+**L8 evidence audit (2026-12-31):** [findings/checklist](84-90-l8-cache-audit.md)
+confirms historical cache-zero extraction against twelve saved pilot streams;
+usage/cost scope differences remain qualified. No cache-field code fix is
+indicated by that sample. Runtime/model/settings selection and separately
+authorized preflight/before/safety evidence remain open; frozen pins are unchanged.
+
 | Items | Content |
 |---|---|
 | **90** | [Corrected design](84-90-pack-migration-design.md) approved 2026-12-31: eight core commands; three packs; no-flag reconciliation, explicit retained-file resolution and core integration helpers. [Inventory](84-90-instruction-inventory.md), [combined plan](84-90-lean-core-lighter-defaults-plan.md), [approved baseline record](84-90-baseline-record.md). Evidence-checked findings and pilot false-finding rate remain required. Execution/runtime implementation stay paused; fresh baseline and acceptance evidence remain open |

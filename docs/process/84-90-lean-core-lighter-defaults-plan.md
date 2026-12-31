@@ -116,7 +116,9 @@ specifies deterministic convergence/rollback cases; none is runtime-implemented.
 3. Only after separate session authorization, complete API probes and the fresh
    lean-core before set using the repaired reporter. Preserve all old evidence.
    Keep task/repeat/safety thresholds, actual model/tool/settings and protocol
-   fixed across paired sets; resolve cache-accounting questions before freezing.
+   fixed across paired sets. The [L8 audit](84-90-l8-cache-audit.md) confirms
+   historical zero extraction; preserve its scope caveats/readiness checklist.
+   Any later required harness fix needs a new dated freeze before either set.
 4. Implement pack lifecycle, then lighter defaults and core/C5 trimming in
    reviewable PRs. Inventory once, preserve 117A in core and record exact commits.
 5. Run deterministic acceptance, then separately authorized after/context probes,
