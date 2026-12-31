@@ -84,7 +84,7 @@ files planned, 0.19.0 → 0.20.0.
 | 3 | talk item 5 + **C5** | Lean core: commands, boundaries and facts not visible in code stay; repository map and stack detail move to a skill or doc; shipped rules reworded without emphasis while keeping every specific instruction; all five profiles | `token-report` lower; governance checks green; the pilot re-run does not do worse than row 1 on pass rate |
 | 4 | **104** (skills part) | One skill source written to `.claude/skills` (Claude Code) and `.agents/skills` (Codex); names valid under the Agent Skills spec | Codex lists and runs a shipped skill in a packed project; Claude Code still does; duplicate discovery checked in Cursor and recorded (not a gate) |
 | 5 | chore | Golden-path check reports a missing toolchain component (for example no `python3-venv`) as `toolchain-missing`, not `failed` — found in the 0.20.0 container run | A test with venv unavailable reports `toolchain-missing` |
-| 6 | **117** part A (proposed 2026-12-23, awaiting approval) | API standards applied, not only shipped: backend reviewer checks endpoints against `api-standards.md` and the contract; rule paths cover more framework layouts; one pointer line in `AGENTS.md` for Codex. Straight after the 0.21.0 release and before row 3. Part B, an opt-in automated contract check, is 0.22.0 or later. Ticket: `tasks/todo/117-api-standards-coverage.md` | Planted endpoint defects are reported in a packed project and a correct endpoint is not; every new path has a matching and a non-matching test |
+| 6 | **117** part A (implementation approved 2026-12-31) | API rule/reviewer/pointer corrections across five profiles before lean-core edits; guidance and static coverage implemented, runtime acceptance pending. Part B remains proposed for later. [Ticket](../../tasks/todo/117-api-standards-coverage.md); [combined 117A/84/90 plan](84-90-lean-core-lighter-defaults-plan.md) | Static positive/negative path and packed-profile checks; planted-defect/correct-endpoint and Codex rule-read probes remain pending separate authorization |
 
 ### 0.22.0 — "Light by default, Claude Code and Codex verified" (team-ready)
 
@@ -98,7 +98,7 @@ item 99 and the team-ready evidence gates remain open.
 
 | Items | Content |
 |---|---|
-| **90** | About 8 default commands; process, UX and compliance as opt-in packs; review depth by risk. Acceptance adds explicit criteria for review precision: findings checked against the diff before they are reported, and a false-finding rate recorded on the pilot tasks |
+| **90** | About 8 default commands; optional packs and review depth by risk. [Combined plan with 84/117A](84-90-lean-core-lighter-defaults-plan.md): allocation, flags and legacy migration remain proposed. Acceptance includes evidence-based findings and pilot false-finding rate; no model sessions run now |
 | **109** | Test-quality guidance (fault-detection checks for critical logic). Its acceptance target on `feature-discount` is set from the valid 0.21.0 baseline, not from the withdrawn smoke finding (2026-11-20) |
 | **98** rest, **104** core | Runtime evidence for Claude Code and Codex: each tool's hooks and skills probed in a packed project, with tool version, OS and date recorded; doctor reports that evidence with its age |
 | 99 | Pilot re-run on Claude Code and Codex; scale up only if the maintainer agrees after seeing usage |

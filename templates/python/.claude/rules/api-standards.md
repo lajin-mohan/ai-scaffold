@@ -4,6 +4,13 @@ paths:
   - "**/controllers/**"
   - "**/Controllers/**"
   - "**/handlers/**"
+  - "**/routers/**/*.py"
+  - "**/views.py"
+  - "**/urls.py"
+  - "**/handler/**/*.go"
+  - "**/*Controller.java"
+  - "**/Endpoints/**/*.cs"
+  - "**/*Endpoints.cs"
   - "**/api/**"
   - "**/*.route.*"
   - "**/*.controller.*"
@@ -14,7 +21,15 @@ paths:
 
 # API Standards
 
-Rules for designing and implementing HTTP APIs in this project.
+Rules for designing, implementing and reviewing HTTP APIs in this project.
+
+Apply these rules to HTTP API endpoints, not HTML/page rendering. Path matches
+are loading hints: inspect the code, especially Django views and MVC controllers.
+The approved API contract takes precedence for method, path, status, envelope,
+error codes, pagination and versioning. Where it is silent or unavailable,
+follow established project conventions; use the defaults below otherwise.
+Report a conflict between the contract and existing behaviour for clarification,
+not a unilateral rewrite. Security requirements still apply.
 
 ---
 
@@ -39,7 +54,8 @@ Rules for designing and implementing HTTP APIs in this project.
 
 ## Response Envelope
 
-All responses use this structure. Never break from it.
+For a new API without an established envelope or approved contract, use this
+structure. Keep an existing project's envelope unless a change is approved.
 
 ```json
 {

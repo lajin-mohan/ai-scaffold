@@ -119,6 +119,8 @@ Get the user's explicit approval for each of these, every time:
 
 ## Where the detail lives
 
+Before adding, changing or reviewing an HTTP API endpoint, read `.claude/rules/api-standards.md`.
+
 Detailed rules load only when relevant. Claude Code loads path-scoped rules
 from `.claude/rules/` when you touch matching files; other tools should read
 the matching rule file before editing that area. The delivery workflow

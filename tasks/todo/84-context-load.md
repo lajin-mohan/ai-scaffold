@@ -13,6 +13,15 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**Combined planning (2026-12-31):** the
+[117A/84/90 plan](../../docs/process/84-90-lean-core-lighter-defaults-plan.md)
+places the approved API-coverage correction first. Preserve its rule, reviewer
+and one-line shared pointer in the lighter core. The eight-command allocation,
+pack lifecycle and legacy-install preservation are proposals, not implemented
+behaviour. The suggested primary before artifact includes 117A but no 84/90
+changes; L1/L6 still name 0.20.1 and must be amended explicitly before any run.
+No model evaluations are authorized now, and this change does not close 84.
+
 **Measurement prerequisite (2026-12-30, item 99 reporting follow-up):** before
 the next lean-core change, take the fresh before set required by
 `evals/smoke/THRESHOLDS.md` under the repaired reporter. Each set records the
