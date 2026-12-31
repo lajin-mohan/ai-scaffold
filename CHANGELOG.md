@@ -14,6 +14,9 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 ## [Unreleased]
 
 ### Changed
+- **84/90 L1/L6 protocol amendment:** pin the post-117A before artifact and
+  static-comparison reference while preserving task, safety and quality gates.
+  Documentation/artifact preparation only; no model runs or runtime changes.
 - **84/90 design review:** specify unresolved-state reporting on ordinary
   same-version updates and deliberate retained-file resolution; keep integration
   helpers in core for V1. Documentation only; runtime behavior is unchanged.

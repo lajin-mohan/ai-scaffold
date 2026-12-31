@@ -7,6 +7,21 @@ still open. Extends item 74B; does not duplicate its existing
 metric definitions. Define fixtures/baseline before changes, compare after the
 P0/P1 work under evaluation. Supplies item 51's filesystem-provider baseline.
 
+## Current 84/90 protocol amendment — 2026-12-31
+
+Corrected design approved. The dated [L1/L6 amendment](../../evals/smoke/THRESHOLDS.md)
+and [baseline record](../../docs/process/84-90-baseline-record.md) pin an
+unpublished post-117A/pre-84/90 candidate from `42236af`, prepared offline and
+repacked with an identical checksum. This supersedes the baseline proposals
+in older progress notes below, not their historical evidence. L2-L5/L7-L8 and
+T1-T6, budgets, repeats, task oracles and the invalid/incomplete-run policy are
+unchanged. The amended protocol hash requires two fresh matching sets later.
+
+No result labels, summaries or model sessions are created. Exact evaluation
+runtime/model/settings and the cache-accounting prerequisite are still open;
+authorization for preflight, before/safety/after sets and runtime implementation
+is separate. Item 99 remains open; do not reuse old results as the new before set.
+
 ## Reporting follow-up — 2026-12-30
 
 The valid diagnostic pilot is committed at
