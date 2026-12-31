@@ -27,6 +27,15 @@ Review backend code changes for correctness, security, performance, and maintain
 - [ ] Is error handling correct — errors propagate, not swallowed?
 - [ ] Are async operations properly awaited?
 
+### HTTP API contract
+For endpoint changes, read `.claude/rules/api-standards.md` and the approved
+API contract when present. Check method, path, status codes, response envelope,
+error codes, pagination and versioning against them. Follow the rule's project
+convention precedence; do not demand an API rewrite to fit scaffold defaults.
+If no approved contract is found, report "contract unavailable"; do not report
+contract conformance as passed. Cite the contract/rule and affected code for
+each difference; do not duplicate the rule here.
+
 ### Security
 - [ ] All SQL uses parameterized queries — zero string interpolation
 - [ ] `tenant_id` scoped on every query that touches tenant data

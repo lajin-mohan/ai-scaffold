@@ -52,6 +52,42 @@ describe('rule relocation: scoped rules load by path (item 84)', () => {
   });
 });
 
+describe('API framework layouts (item 117A, static scope only)', () => {
+  const layouts = [
+    ['**/routers/**/*.py', 'app/routers/users.py', 'app/routers/admin/users.py', 'web/routers/index.tsx'],
+    ['**/views.py', 'polls/views.py', 'apps/orders/views.py', 'resources/views/home.blade.php'],
+    ['**/urls.py', 'mysite/urls.py', 'apps/orders/urls.py', 'web/urls.ts'],
+    ['**/handler/**/*.go', 'internal/handler/users.go', 'internal/handler/admin/users.go', 'web/handler/Card.tsx'],
+    ['**/*Controller.java', 'src/main/java/example/GreetingController.java', 'GreetingController.java', 'src/components/Controller.tsx'],
+    ['**/Endpoints/**/*.cs', 'src/Endpoints/Todos.cs', 'src/Endpoints/Admin/Todos.cs', 'web/Endpoints/Card.razor'],
+    ['**/*Endpoints.cs', 'src/TodoEndpoints.cs', 'TodoEndpoints.cs', 'web/TodoEndpoints.tsx'],
+  ];
+
+  for (const [glob, direct, nested, unrelated] of layouts) {
+    it(`${glob}: covers endpoint layouts without matching unrelated UI files`, () => {
+      expect(pathsOf(rule('api-standards'))).toContain(glob);
+      const match = picomatch(glob);
+      for (const file of [direct, nested]) {
+        expect(match(file), file).toBe(true);
+        expect(matches('api-standards', file), file).toBe(true);
+      }
+      expect(match(unrelated)).toBe(false);
+      expect(matches('api-standards', unrelated), unrelated).toBe(false);
+    });
+  }
+
+  it('retains Laravel and ASP.NET controller coverage without adding duplicate globs', () => {
+    for (const file of ['routes/api.php', 'app/Http/Controllers/UserController.php', 'src/Controllers/TodosController.cs']) {
+      expect(matches('api-standards', file), file).toBe(true);
+    }
+    for (const file of ['resources/views/users.blade.php', 'src/Pages/Index.razor', 'src/domain/user.ts']) {
+      expect(matches('api-standards', file), file).toBe(false);
+    }
+    const globs = pathsOf(rule('api-standards'));
+    expect(new Set(globs).size).toBe(globs.length);
+  });
+});
+
 describe('delivery workflow is opt-in (item 84)', () => {
   const skill = (profile) => templatePath(profile, '.claude/skills/project-delivery-workflow');
   const references = ['agent-handoff-protocol', 'definition-of-ready', 'dod-rules', 'manual-review-checklist', 'governance', 'review-rules'];

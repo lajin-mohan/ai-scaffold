@@ -14,6 +14,11 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 ## [Unreleased]
 
 ### Fixed
+- **117A API guidance:** all five profiles direct endpoint work to the API
+  rule and approved contract, preserve established project conventions, and
+  cover additional Python, Go, Java and C# endpoint layouts. Backend review
+  reports an unavailable contract explicitly. Static path coverage is tested;
+  live Claude/Codex acceptance remains pending, with no model evaluations run.
 - **Item 99 evaluation reporting (maintainer tooling, not shipped):** new
   batches record the planned task/setup/repeat matrix before execution.
   Missing or duplicate runs, undeclared tasks/setups and stopped batches now

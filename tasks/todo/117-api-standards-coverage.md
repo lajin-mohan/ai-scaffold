@@ -2,13 +2,50 @@
 
 ## Status
 
-Proposed, 2026-12-23. Maintainer request, priority high. Part A is P1, part B
-is P2 (reasons under Order). Needs the maintainer's approval before work starts.
+Open. Part A implementation approved by the maintainer on 2026-12-31; Part B
+remains proposed, P2. Part A is P1 and precedes the 84/90 lean-core changes.
+
+## Part A progress — 2026-12-31
+
+Guidance and static coverage implemented in all five profiles: one shared-core
+API pointer, contract-aware backend review, project-convention precedence in
+the rule itself, and seven additional extension-specific path patterns.
+The scope tests include positive/negative cases for each new pattern, plus
+already-covered Laravel routes and ASP.NET controllers. HTML templates do not
+match the new patterns; Django views and MVC controllers still need inspection
+to distinguish API work from HTML rendering. Inline ASP.NET `Program.cs` and
+other custom layouts use the shared pointer; filename coverage is not universal.
+
+The [combined plan](../../docs/process/84-90-lean-core-lighter-defaults-plan.md)
+keeps API guidance in the proposed core and separates its acceptance from the
+later lean-core comparison. Only 117A implementation is approved now; 84/90
+defaults and the proposed L1/L6 baseline amendment still need review.
+
+**Acceptance remains open:** packed-project static checks do not establish
+Claude review accuracy or Codex rule consumption. The planted-defect/correct
+endpoint and alternative-envelope probes are pending separate authorization.
+No model evaluations or live agent sessions run in this change. Part B adds
+the executable contract check later; this guidance is not an enforcement gate.
+
+Static validation: lint and typecheck/governance pass; 88 relevant tests pass,
+with one existing Windows executable-bit skip. An isolated installed tarball
+generates all five profiles with the shared rule/reviewer and one API pointer;
+startup estimates remain within budget. No runtime-conformance verdict is made.
+
+Layout references checked 2026-12-31:
+[FastAPI routers](https://fastapi.tiangolo.com/tutorial/bigger-applications/),
+[Django URL dispatch](https://docs.djangoproject.com/en/6.0/topics/http/urls/),
+[Spring controllers](https://spring.io/guides/gs/rest-service/), and
+[Laravel routing](https://laravel.com/php/docs/12.x/routing).
+[ASP.NET route handlers](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers?view=aspnetcore-10.0)
+may be inline or separate; `Endpoints/` and `*Endpoints.cs` are supported
+project layouts, not required framework conventions. Likewise the
+[Go layout guide](https://go.dev/doc/modules/layout) does not mandate `handler/`;
+the singular form is a supported project convention alongside existing `handlers/`.
 
 ## Problem
 
-The scaffold ships good API rules (`api-standards.md`) but does not make sure
-they are applied. Checked on `dev` at `aa1933f`:
+Original gaps, checked on `dev` at `aa1933f` before this change:
 
 | # | Gap | Evidence |
 |---|---|---|

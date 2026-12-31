@@ -12,7 +12,7 @@ P0/P1 work under evaluation. Supplies item 51's filesystem-provider baseline.
 The valid diagnostic pilot is committed at
 `evals/smoke/results/baseline-2026-11-26/`; its original files stay unchanged.
 The remaining reporting defects found during the team-readiness audit are
-addressed on `codex/fix-99-report-completeness`:
+addressed in merged PR #209 (`429f06f`):
 
 - Each new batch records its planned task IDs, setups and repeat count before
   execution. Reports check every planned task/setup/repeat cell, including
@@ -28,6 +28,15 @@ addressed on `codex/fix-99-report-completeness`:
 Validation uses report fixtures, the compare CLI and stub agents only. **No
 model evaluations are authorized or run as part of this repair.** Item 99
 remains open for the broader evaluations and adopter pilots below.
+
+**117A/84/90 sequencing (2026-12-31):** the
+[combined plan](../../docs/process/84-90-lean-core-lighter-defaults-plan.md)
+proposes a pinned post-117A/pre-84/90 artifact for the fresh lean-core before
+set, so API guidance is present on both sides. This needs a dated L1/L6
+amendment; neither the protocol nor historical results change here. API review
+accuracy and rule-consumption probes are separate acceptance evidence, not
+outcomes inferred from the lean-core comparison. All model sessions remain
+paused, including preflight, API probes and context inspection.
 
 ## Smoke subset first (amended 2026-11-06)
 
