@@ -83,8 +83,8 @@ installed; named groups are proposed pack IDs. Skill subtrees move together.
 | `.claude/commands/ais-what-next.md` | core |
 | `.claude/hooks/commit-msg` | core safety/verification |
 | `.claude/hooks/governance-file-guard.sh` | core safety/verification |
-| `.claude/hooks/jira-sync.py` | delivery; inactive integration example |
-| `.claude/hooks/notify-review.py` | delivery; inactive integration example |
+| `.claude/hooks/jira-sync.py` | core; inactive integration helper (V1) |
+| `.claude/hooks/notify-review.py` | core; inactive integration helper (V1) |
 | `.claude/hooks/post-write-console-warn.sh` | core safety/verification |
 | `.claude/hooks/pre-bash-quality-gate.sh` | core safety/verification |
 | `.claude/hooks/pre-commit` | core safety/verification |

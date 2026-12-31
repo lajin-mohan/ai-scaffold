@@ -99,6 +99,10 @@ applies, ensure repeat-apply idempotence and preserve edits when re-enabling.
 No silently added verify command for init adopters; their checks remain theirs.
 The detailed design adds same-version selection, manifest schema 3, retained-file
 tracking and incomplete-transition reports; these are proposals, not shipped APIs.
+Review corrections require same-version reconciliation even without flags and
+explicit per-path restore/keep-local/omit resolutions. Integration helpers stay
+core in V1 so pack removal cannot break existing custom references. The design
+specifies deterministic convergence/rollback cases; none is runtime-implemented.
 
 ## Measurement gate and implementation sequence
 

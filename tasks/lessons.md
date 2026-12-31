@@ -12,6 +12,18 @@ This file records patterns from mistakes and corrections. Claude reads this at t
 
 <!-- Add lessons below as they are captured. Most recent at the top. -->
 
+## 2026-12-31 — Migration exceptions need an explicit path to completion
+
+- **Mistake:** the 84/90 design promised unresolved reporting but retained a
+  version-only success shortcut and did not define how protected files resolve.
+  It also allocated helper scripts to a removable pack despite custom callers.
+- **Why:** removal was designed without tracing ordinary retries, deliberate
+  user deletion, manual resolution or references from adopter-owned settings.
+- **Rule:** design the full state transition: incomplete retry, explicit restore
+  or accepted local exception, atomic metadata/file commit and rollback. A
+  version match or identical bytes never acknowledges an unresolved transition.
+  Keep runtime helpers stable until dependency-safe retirement is specified.
+
 ## 2026-12-01 — The compat-matrix lesson recurred: PR #200 skipped both CI-only gates
 
 - **Mistake:** item 87 changed the file plan, an ownership class and the
