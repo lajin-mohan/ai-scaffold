@@ -14,6 +14,9 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 ## [Unreleased]
 
 ### Changed
+- **84/90 design review:** specify unresolved-state reporting on ordinary
+  same-version updates and deliberate retained-file resolution; keep integration
+  helpers in core for V1. Documentation only; runtime behavior is unchanged.
 - **84/90 planning:** document the shared instruction inventory and proposed
   pack/migration contract; preserve existing defaults and the evaluation hold.
 

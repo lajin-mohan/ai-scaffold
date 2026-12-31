@@ -44,6 +44,12 @@ or generated defaults. Keep the pinned post-117A baseline proposal subject to
 L1/L6 approval and separate session authorization. Static asset coverage and
 pack-migration design are not task-effectiveness evidence; item 99 stays open.
 
+The subsequent three-gap design correction specifies deterministic no-flag
+reporting, retained-file resolution and integration-helper preservation cases.
+These are future runtime acceptance tests, not model outcomes or evidence that
+the migration is implemented. Baseline/protocol approval and the model-session
+hold remain unchanged; no historical artifacts or thresholds are revised.
+
 ## Smoke subset first (amended 2026-11-06)
 
 Wave B row 1 starts with a 3–5 task smoke subset drawn from the set below, so

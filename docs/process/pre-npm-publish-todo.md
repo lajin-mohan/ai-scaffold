@@ -98,7 +98,7 @@ item 99 and the team-ready evidence gates remain open.
 
 | Items | Content |
 |---|---|
-| **90** | [Inventory](84-90-instruction-inventory.md) and [migration design](84-90-pack-migration-design.md) drafted 2026-12-31: eight core commands; delivery/UX/infrastructure packs; same-version selection and retained-file safety. [Combined plan](84-90-lean-core-lighter-defaults-plan.md). Review precision still requires evidence-checked findings and a pilot false-finding rate. Documentation authorized; implementation, baseline amendment and runtime evidence remain open |
+| **90** | [Inventory](84-90-instruction-inventory.md) and [migration design](84-90-pack-migration-design.md), reviewed 2026-12-31: eight core commands; delivery/UX/infrastructure packs; no-flag same-version reconciliation and explicit retained-file resolution; integration helpers stay core in V1. [Combined plan](84-90-lean-core-lighter-defaults-plan.md). Review precision still requires evidence-checked findings and a pilot false-finding rate. Design corrections only; implementation, baseline amendment and runtime evidence remain open |
 | **109** | Test-quality guidance (fault-detection checks for critical logic). Its acceptance target on `feature-discount` is set from the valid 0.21.0 baseline, not from the withdrawn smoke finding (2026-11-20) |
 | **98** rest, **104** core | Runtime evidence for Claude Code and Codex: each tool's hooks and skills probed in a packed project, with tool version, OS and date recorded; doctor reports that evidence with its age |
 | 99 | Pilot re-run on Claude Code and Codex; scale up only if the maintainer agrees after seeing usage |

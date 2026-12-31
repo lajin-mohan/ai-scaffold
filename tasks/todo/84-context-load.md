@@ -13,6 +13,14 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**Design review corrections (2026-12-31):** the
+[migration design](../../docs/process/84-90-pack-migration-design.md) now
+requires no-flag same-version reconciliation, explicit restore/keep-local/omit
+resolution with transactional metadata, and integration helpers in core for V1.
+It defines convergence, residual reporting and rollback regressions for future
+implementation. These are specification fixes only; item 84 remains open and
+no runtime/default change, model session or protocol amendment is authorized.
+
 **Instruction inventory/design (2026-12-31):** authorized documentation work
 records all 125 shared `.claude/` paths per profile plus root/generated
 instruction destinations in the [inventory](../../docs/process/84-90-instruction-inventory.md).
