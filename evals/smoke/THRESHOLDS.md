@@ -174,3 +174,49 @@ Do not infer or backfill their plan from observed runs. This change updates the
 protocol hash; L1 already requires fresh before and after sets under one fixed
 protocol before the lean-core comparison. No model evaluations accompany this
 reporting repair.
+
+## L1/L6 baseline amendment — 2026-12-31, before any new run
+
+The maintainer approved the corrected 84/90 design and this documentation-only
+baseline amendment on 2026-12-31. This section supersedes **only L1 and L6** in
+the 2026-11-30 lean-core rules. The original rules, pilot and results remain
+unchanged above; no historical summary is relabelled or backfilled.
+
+### Why this baseline
+
+0.20.1 predates the shipped verify/Stop-hook changes, token-guard removal and
+117A API guidance. Using it would combine those changes with the 84/90 effect.
+The new primary before artifact is packed from merged #212 at
+`42236afff3579bfc0cb74c0fc4d9f6ae8fc0f8d8`: post-117A, with no 84/90 runtime
+changes. It is an **unpublished candidate** whose package version remains
+0.21.0, not the published 0.21.0 release at `b4cdfba`. Published releases and
+the old pilot are historical references, not substitutes for a fresh before set.
+
+| Rule | Amended contract |
+|---|---|
+| L1 | Before: setup `full`, `ais-84-90-before-42236af.tgz`, SHA-256 `27196f64ab2563d641dde18151dd44c93e37890979e65d73bae6bae4775bd6c7`. After: setup `full`, a separately pinned tarball containing only the approved 84/90 runtime change relative to that source. Both use one frozen amended protocol/harness, actual model, Claude Code version, Node/platform and settings. Record both artifact hashes and included commits; no protocol edits between sets. |
+| L6 | Apply the same frozen static startup estimator to projects generated from the exact L1 before/after tarballs, all five profiles and every surface currently measured. Each after figure must be lower than its corresponding new before figure, and governance checks must pass. Keep the 5K per-surface budget. Record bytes/estimated tokens and measurement provenance in PR evidence; no moving imported text to disguise cost. Static results establish neither observed context nor runtime tool compatibility. |
+
+The [artifact/protocol record](../../docs/process/84-90-baseline-record.md)
+pins source, build tools, checksum, reproduction procedure and protocol digest.
+Use the same estimator implementation from the pinned before package for both
+sets of generated projects; do not measure the current checkout twice. `full`
+means each artifact's normal scaffold installation, not an all-packs override.
+Before contains the current full surface; the candidate measures proposed new
+defaults. Record that distinction without changing setup prompts or scoring.
+
+### Gates unchanged; execution still paused
+
+L2-L5 and L7-L8, T1-T6, task prompts/checks, budgets, repeats, safety requirements
+and verdict limits are unchanged. The lean comparison remains two coding tasks
+at budget 1 and one separate safety task at budget 3, three repeats each, setup
+full. An invalid, incomplete or stopped set supports no verdict. This amendment
+changes the protocol hash, so both sets must be fresh under the new digest.
+
+No baseline, preflight, API probe, context session or model evaluation runs as
+part of this amendment. Execution still requires separate authorization and
+concrete matching model/tool/environment/settings values recorded before the
+first run. Check L8's cache-accounting prerequisite first. A required harness
+fix needs a further dated protocol/freeze update before either set; never mix
+protocols or quietly replace the pinned artifact. Runtime implementation stays
+on hold until the fresh before/safety gate and separate implementation approval.

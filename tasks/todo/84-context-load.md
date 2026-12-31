@@ -13,6 +13,15 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**Current approval/baseline (2026-12-31):** corrected 84/90 design approved;
+the dated [L1/L6 amendment](../../evals/smoke/THRESHOLDS.md) replaces only the
+primary before artifact and static-comparison reference. The
+[baseline record](../../docs/process/84-90-baseline-record.md) pins source
+`42236af`, tarball/checksum and amended protocol. Earlier proposal notes below
+are historical. Artifact preparation is not a baseline run: fresh before/safety
+evidence, execution authorization and runtime implementation approval remain
+outstanding. Item 84 stays open; model sessions and runtime changes stay paused.
+
 **Design review corrections (2026-12-31):** the
 [migration design](../../docs/process/84-90-pack-migration-design.md) now
 requires no-flag same-version reconciliation, explicit restore/keep-local/omit

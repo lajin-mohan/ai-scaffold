@@ -1,12 +1,14 @@
 # API coverage, lean core and lighter defaults implementation plan
 
 **Date:** 2026-12-31. **Base:** `dev` at `44bd559` (merged #210 and predecessors).
-**Status:** 117A guidance merged; 84/90 inventory/design authorized, runtime implementation proposed. Model sessions paused.
+**Status:** Corrected 84/90 design approved 2026-12-31; runtime implementation and model sessions remain on hold.
 **Existing items:** [117A](../../tasks/todo/117-api-standards-coverage.md),
 [84](../../tasks/todo/84-context-load.md), and 90 in the [roadmap](pre-npm-publish-todo.md).
 This combines their planning without creating a replacement ticket or roadmap.
 The [instruction inventory](84-90-instruction-inventory.md) and
 [pack/migration design](84-90-pack-migration-design.md) define the next review.
+The approved [baseline record](84-90-baseline-record.md) pins L1/L6; it is not
+execution authorization. Prior proposal language describes unimplemented APIs.
 
 ## Outcome and boundaries
 
@@ -107,11 +109,10 @@ specifies deterministic convergence/rollback cases; none is runtime-implemented.
 ## Measurement gate and implementation sequence
 
 1. Land 117A (#210) with deterministic evidence; keep runtime acceptance open.
-2. Review the 84/90 allocation, migration and baseline proposal. Before any run,
-   explicitly amend [L1/L6](../../evals/smoke/THRESHOLDS.md) if approved: recommend
-   a pinned packed post-117A/pre-84/90 commit as the primary before artifact,
-   with commit/hash recorded. Keep published 0.21.0 as historical reference.
-   The current protocol still names 0.20.1; this document does not amend it.
+2. Design approved; the dated [L1/L6 amendment](../../evals/smoke/THRESHOLDS.md)
+   pins post-117A/pre-84/90 source `42236af` and its exact tarball/checksum.
+   Use the baseline record's amended protocol digest for both fresh sets.
+   Published 0.21.0 and the old 0.20.1 pilot remain historical references.
 3. Only after separate session authorization, complete API probes and the fresh
    lean-core before set using the repaired reporter. Preserve all old evidence.
    Keep task/repeat/safety thresholds, actual model/tool/settings and protocol

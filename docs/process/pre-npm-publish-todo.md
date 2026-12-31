@@ -96,9 +96,15 @@ This changes the protocol hash, so row 3 uses fresh before/after sets under the
 existing lean-core thresholds. No model evaluations run as part of the repair;
 item 99 and the team-ready evidence gates remain open.
 
+**84/90 approval and L1/L6 amendment (2026-12-31):** corrected design approved;
+the [baseline record](84-90-baseline-record.md) pins source `42236af` and the
+unpublished post-117A artifact for future fresh comparisons. The old pilot stays
+historical. No model sessions, runtime implementation or default changes are
+authorized; the fresh-before/safety gate remains outstanding.
+
 | Items | Content |
 |---|---|
-| **90** | [Inventory](84-90-instruction-inventory.md) and [migration design](84-90-pack-migration-design.md), reviewed 2026-12-31: eight core commands; delivery/UX/infrastructure packs; no-flag same-version reconciliation and explicit retained-file resolution; integration helpers stay core in V1. [Combined plan](84-90-lean-core-lighter-defaults-plan.md). Review precision still requires evidence-checked findings and a pilot false-finding rate. Design corrections only; implementation, baseline amendment and runtime evidence remain open |
+| **90** | [Corrected design](84-90-pack-migration-design.md) approved 2026-12-31: eight core commands; three packs; no-flag reconciliation, explicit retained-file resolution and core integration helpers. [Inventory](84-90-instruction-inventory.md), [combined plan](84-90-lean-core-lighter-defaults-plan.md), [approved baseline record](84-90-baseline-record.md). Evidence-checked findings and pilot false-finding rate remain required. Execution/runtime implementation stay paused; fresh baseline and acceptance evidence remain open |
 | **109** | Test-quality guidance (fault-detection checks for critical logic). Its acceptance target on `feature-discount` is set from the valid 0.21.0 baseline, not from the withdrawn smoke finding (2026-11-20) |
 | **98** rest, **104** core | Runtime evidence for Claude Code and Codex: each tool's hooks and skills probed in a packed project, with tool version, OS and date recorded; doctor reports that evidence with its age |
 | 99 | Pilot re-run on Claude Code and Codex; scale up only if the maintainer agrees after seeing usage |

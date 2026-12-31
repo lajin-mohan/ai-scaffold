@@ -1,7 +1,7 @@
 # 84/90 pack and migration design
 
-**2026-12-31 — proposed implementation contract.** Inventory/design work is
-authorized; runtime implementation, default changes and model sessions are not.
+**2026-12-31 — corrected design approved, not implemented.** Runtime
+implementation, default changes and model sessions remain on hold.
 See the [inventory](84-90-instruction-inventory.md) and
 [combined plan](84-90-lean-core-lighter-defaults-plan.md). This extends existing
 items 84/90; it introduces no new feature ticket or competing roadmap.
@@ -234,7 +234,8 @@ Required deterministic regressions for the three review gaps (not run here):
   reference and target on all pack subsets, including none; never invoke the
   helpers, send a notification or create credentials as part of selection.
 
-L1/L6 remain unchanged until a separately approved dated amendment. Keep the
-post-117A/pre-84/90 artifact pinned for the proposed primary before set. API
+The approved 2026-12-31 [L1/L6 amendment](../../evals/smoke/THRESHOLDS.md) and
+[baseline record](84-90-baseline-record.md) pin the post-117A/pre-84/90 before
+artifact and amended protocol. No fresh evaluation has run. API
 acceptance probes, item 99 runs, context sessions and model evaluations remain
 paused. Keep 84/90/99 open; native Codex delivery/evidence remains 104/98.

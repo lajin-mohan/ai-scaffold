@@ -5,6 +5,11 @@ packed tarball. They give a before/after quality check for the lean-core change.
 Protocol, thresholds and the limits of what a result means:
 [THRESHOLDS.md](THRESHOLDS.md). Maintainer tooling only; not shipped to npm.
 
+For the next 84/90 comparison, the 2026-12-31 L1/L6 amendment uses the
+[pinned post-117A artifact/protocol](../../docs/process/84-90-baseline-record.md),
+not the old pilot's 0.20.1 tarball. The examples below are usage documentation,
+not authorization: model runs, preflights and live probes remain paused.
+
 ## Run
 
 From the repository root, on the commit you want to measure:
