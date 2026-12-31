@@ -38,6 +38,12 @@ accuracy and rule-consumption probes are separate acceptance evidence, not
 outcomes inferred from the lean-core comparison. All model sessions remain
 paused, including preflight, API probes and context inspection.
 
+**84/90 design follow-up (2026-12-31):** instruction inventory and migration
+design are documented without changing harness/protocol, evaluation artifacts
+or generated defaults. Keep the pinned post-117A baseline proposal subject to
+L1/L6 approval and separate session authorization. Static asset coverage and
+pack-migration design are not task-effectiveness evidence; item 99 stays open.
+
 ## Smoke subset first (amended 2026-11-06)
 
 Wave B row 1 starts with a 3–5 task smoke subset drawn from the set below, so
