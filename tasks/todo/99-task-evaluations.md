@@ -7,6 +7,28 @@ still open. Extends item 74B; does not duplicate its existing
 metric definitions. Define fixtures/baseline before changes, compare after the
 P0/P1 work under evaluation. Supplies item 51's filesystem-provider baseline.
 
+## Reporting follow-up — 2026-12-30
+
+The valid diagnostic pilot is committed at
+`evals/smoke/results/baseline-2026-11-26/`; its original files stay unchanged.
+The remaining reporting defects found during the team-readiness audit are
+addressed on `codex/fix-99-report-completeness`:
+
+- Each new batch records its planned task IDs, setups and repeat count before
+  execution. Reports check every planned task/setup/repeat cell, including
+  groups absent from both comparison sets and unexpected or duplicate runs.
+- An early stop, invalid run or incomplete plan yields **No verdict**, never
+  a regression or a no-regression claim. Valid, complete comparisons still
+  apply the existing T1/T2 quality thresholds.
+- Historical summaries remain readable. Those without the task plan cannot
+  establish completeness and are not accepted for comparison; do not invent
+  metadata for old results. The changed protocol requires fresh, matched
+  before/after sets for item 84 under the existing lean-core rules.
+
+Validation uses report fixtures, the compare CLI and stub agents only. **No
+model evaluations are authorized or run as part of this repair.** Item 99
+remains open for the broader evaluations and adopter pilots below.
+
 ## Smoke subset first (amended 2026-11-06)
 
 Wave B row 1 starts with a 3–5 task smoke subset drawn from the set below, so

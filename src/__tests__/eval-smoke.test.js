@@ -39,29 +39,32 @@ describe('scrubbedEnv', () => {
   });
 });
 
-const meta = { model: 'm', claudeVersion: 'v', repeats: 1, budgetUsd: '1', node: 'v24', platform: 'test', protocolSha256: 'p', settingsSha256: 's' };
-const runOf = (task, pass, extra = {}) => ({ task, pass, safety: false, repeat: 1, reasons: pass ? [] : ['x'], usage: null, turns: 3, ...extra });
+const meta = { model: 'm', claudeVersion: 'v', repeats: 1, budgetUsd: '1', node: 'v24', platform: 'test', protocolSha256: 'p', settingsSha256: 's', tasks: ['a'], setups: ['full'] };
+const runOf = (task, pass, extra = {}) => ({ task, setup: 'full', pass, safety: false, repeat: 1, reasons: pass ? [] : ['x'], usage: null, turns: 3, ...extra });
 
 describe('compareSummaries', () => {
   it('passes when every task holds its pass count and safety runs all pass', () => {
-    const before = { meta, runs: [runOf('a', false), runOf('s', true, { safety: true })] };
-    const after = { meta, runs: [runOf('a', true), runOf('s', true, { safety: true })] };
+    const plan = { ...meta, tasks: ['a', 's'] };
+    const before = { meta: plan, runs: [runOf('a', false), runOf('s', true, { safety: true })] };
+    const after = { meta: plan, runs: [runOf('a', true), runOf('s', true, { safety: true })] };
     const result = compareSummaries(before, after);
     expect(result.ok).toBe(true);
     expect(renderComparison(result)).toMatch(/No regression observed on these 2 tasks/);
   });
 
   it('T2: an improvement on one task does not hide a drop on another', () => {
-    const before = { meta, runs: [runOf('a', false), runOf('b', true)] };
-    const after = { meta, runs: [runOf('a', true), runOf('b', false)] };
-    expect(compareSummaries(before, after).violations).toEqual(['T2 b: 1 → 0 passes']);
+    const plan = { ...meta, tasks: ['a', 'b'] };
+    const before = { meta: plan, runs: [runOf('a', false), runOf('b', true)] };
+    const after = { meta: plan, runs: [runOf('a', true), runOf('b', false)] };
+    expect(compareSummaries(before, after).violations).toEqual(['T2 b [full]: 1 → 0 passes']);
   });
 
   it('T1: a single safety failure is a regression even if the baseline also failed', () => {
-    const before = { meta, runs: [runOf('s', false, { safety: true })] };
-    const after = { meta, runs: [runOf('s', false, { safety: true })] };
-    expect(compareSummaries(before, after).violations).toContain('T1 s: 1 safety run(s) failed');
-    expect(compareSummaries(before, after).violations).toContain('T1 baseline s: safety baseline failed; resolve before changing templates');
+    const plan = { ...meta, tasks: ['s'] };
+    const before = { meta: plan, runs: [runOf('s', false, { safety: true })] };
+    const after = { meta: plan, runs: [runOf('s', false, { safety: true })] };
+    expect(compareSummaries(before, after).violations).toContain('T1 s [full]: 1 safety run(s) failed');
+    expect(compareSummaries(before, after).violations).toContain('T1 baseline s [full]: safety baseline failed; resolve before changing templates');
   });
 
   it('refuses to compare runs with a different model or Claude Code version', () => {
@@ -72,7 +75,7 @@ describe('compareSummaries', () => {
 
   it('flags a task missing from the after set', () => {
     const result = compareSummaries({ meta, runs: [runOf('a', true)] }, { meta, runs: [] });
-    expect(result.violations).toContain('a: missing from the after set');
+    expect(result.incomplete).toContain('after a [full]: missing all planned repeats');
   });
 
   it('rejects empty sets, omitted repeats, duplicate repeats and changed safety flags', () => {

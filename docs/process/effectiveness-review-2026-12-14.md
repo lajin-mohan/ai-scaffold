@@ -120,3 +120,28 @@ Judgments, not measurements.
 - 0.21.0 published (confirmed with `npm view`);
 - the row 3 re-run or any new item 99 result;
 - a Claude Code or Codex release that changes hooks or instruction loading.
+
+## Addendum — 2026-12-15
+
+A recurring `/ais-effectiveness` run on `origin/dev` @ `11e5498` (npm 0.20.1)
+found no merged change since this review and two corrections to it:
+
+- **Picomatch exception: P2 → P3.** GHSA-fc5q-39xc-vjpf was withdrawn on
+  2026-11-18 (`gh api advisories/GHSA-fc5q-39xc-vjpf`). `scripts/audit-gate.js`
+  fails an expired exception only while npm still reports the advisory; for an
+  unmatched one it prints a "no longer matches … remove it" notice. The
+  2026-12-18 `reviewBy` therefore cannot break CI. Remove the exception in
+  0.21.0 as cleanup.
+- **Eval version pinning (new, P2).** The baseline `summary.json` records
+  Claude Code 2.1.328, and threshold T6 (`evals/smoke/THRESHOLDS.md`) makes
+  `--compare` refuse runs on a different version. Releases since then change
+  behaviour the harness relies on: headless `acceptEdits` asks before every
+  `mv` (2.1.340), and `claude -p` exits 1 when a command cannot build its
+  prompt (2.1.346). Before the row 3 re-run, keep eval shells on 2.1.328 or
+  re-baseline on the current version.
+
+Also checked, no action: the native `rm` check in 2.1.347 covers only macOS,
+Linux and WSL, so `pre-dangerous-bash-guard.sh` stays for native Windows. The
+other 2.1.340–2.1.347 breaking changes do not touch shipped files. Codex CLI
+0.174–0.177.4 release notes were not read; check them during Codex parity.
+Source: https://code.claude.com/docs/en/changelog, read 2026-12-15.

@@ -84,8 +84,17 @@ files planned, 0.19.0 → 0.20.0.
 | 3 | talk item 5 + **C5** | Lean core: commands, boundaries and facts not visible in code stay; repository map and stack detail move to a skill or doc; shipped rules reworded without emphasis while keeping every specific instruction; all five profiles | `token-report` lower; governance checks green; the pilot re-run does not do worse than row 1 on pass rate |
 | 4 | **104** (skills part) | One skill source written to `.claude/skills` (Claude Code) and `.agents/skills` (Codex); names valid under the Agent Skills spec | Codex lists and runs a shipped skill in a packed project; Claude Code still does; duplicate discovery checked in Cursor and recorded (not a gate) |
 | 5 | chore | Golden-path check reports a missing toolchain component (for example no `python3-venv`) as `toolchain-missing`, not `failed` — found in the 0.20.0 container run | A test with venv unavailable reports `toolchain-missing` |
+| 6 | **117** part A (proposed 2026-12-23, awaiting approval) | API standards applied, not only shipped: backend reviewer checks endpoints against `api-standards.md` and the contract; rule paths cover more framework layouts; one pointer line in `AGENTS.md` for Codex. Straight after the 0.21.0 release and before row 3. Part B, an opt-in automated contract check, is 0.22.0 or later. Ticket: `tasks/todo/117-api-standards-coverage.md` | Planted endpoint defects are reported in a packed project and a correct endpoint is not; every new path has a matching and a non-matching test |
 
 ### 0.22.0 — "Light by default, Claude Code and Codex verified" (team-ready)
+
+**Item 99 reporting follow-up (2026-12-30):** the harness now records its
+planned task/setup/repeat matrix and refuses effectiveness verdicts for missing,
+duplicate, undeclared, invalid or stopped runs. Historical results are retained;
+summaries without the task plan are viewable but cannot establish completeness.
+This changes the protocol hash, so row 3 uses fresh before/after sets under the
+existing lean-core thresholds. No model evaluations run as part of the repair;
+item 99 and the team-ready evidence gates remain open.
 
 | Items | Content |
 |---|---|
@@ -108,7 +117,9 @@ there); native adapters are in the bar for **Codex only**.
 - **Separate decision, not scheduled:** deny rules for `.netrc`,
   `.git-credentials`, `.docker/config.json` and `.kube/config`.
 - The picomatch audit exception (`scripts/audit-exceptions.json`) has
-  `reviewBy` 2026-12-18; renew or remove it before then.
+  `reviewBy` 2026-12-18. GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18, so
+  the gate only prints a "no longer matches" notice after that date and cannot
+  fail; remove the exception as cleanup (2026-12-15).
 
 ### Later (order to be set after 0.22.0)
 
@@ -121,13 +132,18 @@ modernization; UX add-on (114); then the 2026-11-05 rows 6–11.
 Evidence: [effectiveness review 2026-12-14](effectiveness-review-2026-12-14.md).
 The approved order above is unchanged until accepted; no ticket status changes.
 
-1. **Release 0.21.0 now** with rows 1–2 as they stand on `dev` (#197–#202),
-   row 5, and the picomatch exception. `npm audit --omit=dev` reported 0 on
-   2026-12-14, so the exception is likely removable before its 2026-12-18 review.
+1. **Release 0.21.0: done 2026-12-25** (`npm view` shows 0.21.0). Removing the
+   picomatch exception was not included. The advisory was withdrawn on
+   2026-11-18, so its passed 2026-12-18 review date does not fail CI; remove it
+   as cleanup (updated 2026-12-29).
 2. **Locate the overhead, then cut it.** On the 0.20.1 baseline the full scaffold
    used 2.3–3.9× native input at an equal pass rate (n=2). Split it with
    `/context` per setup, then do row 3 (lean core) together with item 90's cut
-   of the default agents, commands and skills.
+   of the default agents, commands and skills. **First decide the Claude Code
+   version** (added 2026-12-15): the baseline was recorded on 2.1.328 and
+   threshold T6 makes `--compare` refuse a different version. Either keep eval
+   shells on 2.1.328, or re-baseline on the current version before row 3.
+   Acceptance adds: `--compare` accepts the runs.
 3. **Add 2 evaluation tasks where governance should help**, thresholds written
    first. The current two tasks can show only cost.
 4. **Codex parity:** item 104 skills in `.agents/skills`, plus `stop-verify` as
