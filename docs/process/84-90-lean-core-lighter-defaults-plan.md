@@ -1,10 +1,12 @@
 # API coverage, lean core and lighter defaults implementation plan
 
-**Date:** 2026-12-31. **Base:** `dev` at `bf30329` (PRs #209, #205, #207, #206).
-**Status:** 117A implementation approved; 84/90 design proposed. Model sessions paused.
+**Date:** 2026-12-31. **Base:** `dev` at `44bd559` (merged #210 and predecessors).
+**Status:** 117A guidance merged; 84/90 inventory/design authorized, runtime implementation proposed. Model sessions paused.
 **Existing items:** [117A](../../tasks/todo/117-api-standards-coverage.md),
 [84](../../tasks/todo/84-context-load.md), and 90 in the [roadmap](pre-npm-publish-todo.md).
 This combines their planning without creating a replacement ticket or roadmap.
+The [instruction inventory](84-90-instruction-inventory.md) and
+[pack/migration design](84-90-pack-migration-design.md) define the next review.
 
 ## Outcome and boundaries
 
@@ -15,7 +17,7 @@ stack differences across Node, Python, Go, Laravel and generic profiles.
 Claude Code and Codex remain the team targets; native adapter work and live
 conformance evidence stay with 104/98. Static compatibility is not runtime proof.
 
-## First PR: 117A only
+## Prerequisite: 117A (#210)
 
 - One `AGENTS.md` line routes endpoint additions, changes and reviews to the
   existing API rule; the backend reviewer reads that rule and the approved
@@ -67,12 +69,12 @@ executable checks, with native discovery delivered separately by item 104.
 | Group | Commands beyond the eight | Agents | Skills |
 |---|---|---|---|
 | Core | None | backend-reviewer, frontend-reviewer, security-reviewer, qa-reviewer, debugging-agent | systematic-debugging |
-| Delivery | ais-api-spec, ais-architecture-review, ais-create-brd, ais-estimate, ais-kickoff, ais-lessons | api-architect, architect, critic-agent, documentation-writer, estimator, pm, solution-analyst, supervisor-agent | backend-api-design, project-delivery-workflow |
-| UX | ais-qa, ais-qa-plan, ais-ux-analysis, ais-ux-design-prompt, ais-ux-handoff, ais-ux-review | ux-designer, ux-flow-designer, ux-requirement-analyst | accessibility-check, design-system, frontend-patterns, ux-audit, ux-review, ux-system, ux-workflow |
+| Delivery | ais-api-spec, ais-architecture-review, ais-create-brd, ais-estimate, ais-kickoff, ais-lessons, ais-qa-plan | api-architect, architect, critic-agent, documentation-writer, estimator, pm, solution-analyst, supervisor-agent | backend-api-design, project-delivery-workflow |
+| UX | ais-qa, ais-ux-analysis, ais-ux-design-prompt, ais-ux-handoff, ais-ux-review | ux-designer, ux-flow-designer, ux-requirement-analyst | accessibility-check, design-system, frontend-patterns, ux-audit, ux-review, ux-system, ux-workflow |
 | Infrastructure | ais-deployment-review | devops-engineer | cloud-deployment, database-optimization, iac-best-practices |
-| Compliance | No dedicated current command | No dedicated current agent | Detailed workflow resources identified during inventory; no duplicated safety rules |
+| Compliance (deferred) | No V1 pack ID | No dedicated current agent | Applicable compliance rules stay core; no separate resources justify an empty pack |
 
-This accounts for the inspected Node inventory, not a proven optimal footprint.
+The inventory accounts for every shared asset across five profiles, not a proven optimal footprint.
 Audit references before moving assets, including memory's `ais-lessons` pointer
 and review's UX references. Required checks still apply without a specialist
 pack: use direct guidance or report unavailable, never silently waive them.
@@ -95,10 +97,12 @@ Remove only pristine managed assets; retain edited/unowned files with notice
 and disclose their discovery cost. Backup selection and files, rollback failed
 applies, ensure repeat-apply idempotence and preserve edits when re-enabling.
 No silently added verify command for init adopters; their checks remain theirs.
+The detailed design adds same-version selection, manifest schema 3, retained-file
+tracking and incomplete-transition reports; these are proposals, not shipped APIs.
 
 ## Measurement gate and implementation sequence
 
-1. Deliver this 117A PR with deterministic evidence; keep runtime acceptance open.
+1. Land 117A (#210) with deterministic evidence; keep runtime acceptance open.
 2. Review the 84/90 allocation, migration and baseline proposal. Before any run,
    explicitly amend [L1/L6](../../evals/smoke/THRESHOLDS.md) if approved: recommend
    a pinned packed post-117A/pre-84/90 commit as the primary before artifact,

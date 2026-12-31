@@ -13,6 +13,10 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 
 ## [Unreleased]
 
+### Changed
+- **84/90 planning:** document the shared instruction inventory and proposed
+  pack/migration contract; preserve existing defaults and the evaluation hold.
+
 ### Fixed
 - **117A API guidance:** all five profiles direct endpoint work to the API
   rule and approved contract, preserve established project conventions, and

@@ -98,7 +98,7 @@ item 99 and the team-ready evidence gates remain open.
 
 | Items | Content |
 |---|---|
-| **90** | About 8 default commands; optional packs and review depth by risk. [Combined plan with 84/117A](84-90-lean-core-lighter-defaults-plan.md): allocation, flags and legacy migration remain proposed. Acceptance includes evidence-based findings and pilot false-finding rate; no model sessions run now |
+| **90** | [Inventory](84-90-instruction-inventory.md) and [migration design](84-90-pack-migration-design.md) drafted 2026-12-31: eight core commands; delivery/UX/infrastructure packs; same-version selection and retained-file safety. [Combined plan](84-90-lean-core-lighter-defaults-plan.md). Review precision still requires evidence-checked findings and a pilot false-finding rate. Documentation authorized; implementation, baseline amendment and runtime evidence remain open |
 | **109** | Test-quality guidance (fault-detection checks for critical logic). Its acceptance target on `feature-discount` is set from the valid 0.21.0 baseline, not from the withdrawn smoke finding (2026-11-20) |
 | **98** rest, **104** core | Runtime evidence for Claude Code and Codex: each tool's hooks and skills probed in a packed project, with tool version, OS and date recorded; doctor reports that evidence with its age |
 | 99 | Pilot re-run on Claude Code and Codex; scale up only if the maintainer agrees after seeing usage |
@@ -1065,8 +1065,10 @@ the packed tarball.
   CHANGELOG `Removed` section naming each native replacement.
 
 **Follow-ups, not in this phase:**
-- **90. Opt-in packs** (`ais add process|ux|compliance|api`) on item 34's shared
-  base. Restores the full gated workflow as a choice, not a default. *(L)*
+- **90. Opt-in packs.** The [2026-12-31 design](84-90-pack-migration-design.md)
+  replaces the earlier `ais add` syntax proposal with create/init/update
+  `--packs`; V1 IDs are delivery/ux/infrastructure. Compliance rules stay core;
+  API automation is 117B. No runtime changes yet; item 34 extraction stays separate. *(L)*
 - **91. E2E pack**: Playwright config, one smoke journey,
   `@axe-core/playwright` and a 390px project, so item 87's UI gates can be
   satisfied. *(M)* Tool decision, `/qa` gstack replacement and the

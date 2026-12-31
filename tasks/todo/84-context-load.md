@@ -13,6 +13,14 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**Instruction inventory/design (2026-12-31):** authorized documentation work
+records all 125 shared `.claude/` paths per profile plus root/generated
+instruction destinations in the [inventory](../../docs/process/84-90-instruction-inventory.md).
+The [migration design](../../docs/process/84-90-pack-migration-design.md)
+covers same-version selection, schema/ownership, retained assets and rollback.
+No instructions/defaults are changed; implementation and L1/L6 approval remain
+separate. Item 84 stays open; no model sessions or effectiveness verdicts.
+
 **Combined planning (2026-12-31):** the
 [117A/84/90 plan](../../docs/process/84-90-lean-core-lighter-defaults-plan.md)
 places the approved API-coverage correction first. Preserve its rule, reviewer
