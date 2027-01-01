@@ -13,6 +13,17 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**Baseline execution preparation (2027-01-01):** the existing
+[baseline record](../../docs/process/84-90-baseline-record.md#execution-preparation--2027-01-01)
+now records installed Claude/Node/npm/Git/platform, binary fingerprints,
+canonical temporary parent, exact runner-settings bytes/hash and an isolated
+offline install's dependency versions. Artifact/protocol hashes remain fixed.
+The maintainer confirmed `claude-sonnet-5-5` with the existing subscription
+login; live availability/login checks, preflight and fresh before/safety sets
+remain pending. The harness does not lock or record resolved dependencies;
+retain and check actual install inventories during the eventual sessions before
+accepting a pair. No runtime, protocol or evaluation change; item 84 stays open.
+
 **L8 audit (2026-12-31):** the
 [findings/readiness checklist](../../docs/process/84-90-l8-cache-audit.md)
 checks twelve retained pilot streams: summary cache zeros match raw result and

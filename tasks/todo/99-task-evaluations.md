@@ -7,6 +7,26 @@ still open. Extends item 74B; does not duplicate its existing
 metric definitions. Define fixtures/baseline before changes, compare after the
 P0/P1 work under evaluation. Supplies item 51's filesystem-provider baseline.
 
+## Baseline execution preparation — 2027-01-01
+
+The [existing baseline record](../../docs/process/84-90-baseline-record.md#execution-preparation--2027-01-01)
+records offline verification of Claude 2.1.328, Node 24.20.0, npm 11.19.0,
+Git/platform, executable fingerprints, canonical long-path temp parent and
+runner settings SHA-256. The pinned tarball installs offline with scripts
+disabled; its resolved dependency reference and local integrity evidence are
+recorded. The actual harness still resolves dependencies per temporary install
+and does not capture them in summary metadata: retain/check those inventories
+in the eventual execution environment, or approve a needed capture/freeze change
+before either set. This preparation does not silently fix the runner.
+
+The maintainer confirmed `claude-sonnet-5-5` and the existing subscription login
+on 2027-01-01 for later runs; availability/login validity remains unverified.
+No credential values, login or billing changes, preflight or model
+calls. Keep separate setup-full coding (6 cells, budget 1) and safety (3 cells,
+budget 3) batches under the frozen protocol, with new labels and matching pins
+once separately authorized. Live counter validation, fresh results, complete
+L8 reporting and runtime implementation approval remain open. Item 99 stays open.
+
 ## Current 84/90 protocol amendment — 2026-12-31
 
 Corrected design approved. The dated [L1/L6 amendment](../../evals/smoke/THRESHOLDS.md)
@@ -17,8 +37,10 @@ in older progress notes below, not their historical evidence. L2-L5/L7-L8 and
 T1-T6, budgets, repeats, task oracles and the invalid/incomplete-run policy are
 unchanged. The amended protocol hash requires two fresh matching sets later.
 
-No result labels, summaries or model sessions are created. Exact evaluation
-runtime/model/settings remain open; the historical cache-zero extraction check
+No result labels, summaries or model sessions are created. The later execution
+preparation above records local runtime/settings and the confirmed model and
+subscription route; live matching checks remain open. The historical
+cache-zero extraction check
 is now documented in the L8 audit below, with scope/causal limits retained;
 authorization for preflight, before/safety/after sets and runtime implementation
 is separate. Item 99 remains open; do not reuse old results as the new before set.
