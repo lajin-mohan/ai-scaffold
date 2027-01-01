@@ -70,7 +70,10 @@ estimator provenance in PR evidence. Do not treat a bare `npm run token-report`
 in one working tree as measurements of two artifacts. Tool-observed context
 and billed usage remain unavailable until separately authorized sessions.
 
-The checksum pins protocol files, not proof of successful execution or cache
-accounting. L8 prerequisite investigation, matching runtime/environment values,
-fresh preflights/before/safety sets and implementation authorization remain
-outstanding. No model sessions, eval labels or result files are created here.
+The [L8 evidence audit and readiness checklist](84-90-l8-cache-audit.md) checks
+the historical cache-zero extraction without changing this protocol. Reported
+zeros agree with saved streams; counter scopes differ and backend cache/billing
+behavior is not independently established. No cache-field fix is indicated by
+that sample. Exact runtime/environment choices, authorized fresh preflights and
+before/safety sets, complete future L8 reporting and implementation approval
+remain outstanding. No model sessions or result files are created by the audit.

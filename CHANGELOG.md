@@ -14,6 +14,9 @@ This file is configured with `merge=union` in `.gitattributes` so parallel addit
 ## [Unreleased]
 
 ### Changed
+- **L8 cache-accounting audit (maintainer evidence):** check saved pilot cache
+  zeros, document usage/cost scope limits and add a baseline-readiness checklist.
+  Existing todos updated; no runtime/protocol changes or model evaluations.
 - **84/90 L1/L6 protocol amendment:** pin the post-117A before artifact and
   static-comparison reference while preserving task, safety and quality gates.
   Documentation/artifact preparation only; no model runs or runtime changes.

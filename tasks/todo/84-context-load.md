@@ -13,6 +13,14 @@ landing first. Design and estimate required before implementation.
 
 ## Progress (Wave B)
 
+**L8 audit (2026-12-31):** the
+[findings/readiness checklist](../../docs/process/84-90-l8-cache-audit.md)
+checks twelve retained pilot streams: summary cache zeros match raw result and
+per-model counters. No cache-field extraction fix is indicated; usage/cost
+scope and causal limits are documented. The pinned artifact/protocol remain
+unchanged. Exact future runtime/settings, execution authorization and fresh
+before/safety evidence are still outstanding; runtime work stays paused.
+
 **Current approval/baseline (2026-12-31):** corrected 84/90 design approved;
 the dated [L1/L6 amendment](../../evals/smoke/THRESHOLDS.md) replaces only the
 primary before artifact and static-comparison reference. The

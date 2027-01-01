@@ -18,9 +18,28 @@ T1-T6, budgets, repeats, task oracles and the invalid/incomplete-run policy are
 unchanged. The amended protocol hash requires two fresh matching sets later.
 
 No result labels, summaries or model sessions are created. Exact evaluation
-runtime/model/settings and the cache-accounting prerequisite are still open;
+runtime/model/settings remain open; the historical cache-zero extraction check
+is now documented in the L8 audit below, with scope/causal limits retained;
 authorization for preflight, before/safety/after sets and runtime implementation
 is separate. Item 99 remains open; do not reuse old results as the new before set.
+
+## L8 existing-evidence audit — 2026-12-31
+
+[Findings and baseline-readiness checklist](../../docs/process/84-90-l8-cache-audit.md):
+twelve saved pilot streams and the committed summary agree on explicit zero
+cache read/write; all six cache medians preserve those values. The current
+mapping does not invent missing zeros. No cache-field fix is justified by this
+sample, and no runtime/protocol change is made.
+
+Per-model input exceeds result input by 1,570/1,620 tokens per task; deduplicated
+assistant totals also do not reconcile. Keep metric scopes explicit, preserve
+unknowns and do not equate client USD estimates with billing. Existing compare
+output lacks some L8 columns; future paired reports must supplement it from
+summary JSONs. A whole-call accounting change, if desired, is separate work
+under this existing ticket and requires approval/new freeze before any runs.
+Do not silently switch sources, rewrite old summaries or relax T1-T6/L1-L8.
+Item 99 stays open; model choices, live validation and all evaluations remain
+unauthorized. This audit checks evidence, not new task outcomes.
 
 ## Reporting follow-up — 2026-12-30
 
