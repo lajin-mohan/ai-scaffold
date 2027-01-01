@@ -108,6 +108,16 @@ usage/cost scope differences remain qualified. No cache-field code fix is
 indicated by that sample. Runtime/model/settings selection and separately
 authorized preflight/before/safety evidence remain open; frozen pins are unchanged.
 
+**Baseline preparation (2027-01-01):** the [existing record](84-90-baseline-record.md#execution-preparation--2027-01-01)
+now fingerprints the installed tools, platform, canonical temp root and exact
+runner settings, with an isolated offline dependency reference. No model or
+runtime work ran. The maintainer confirmed `claude-sonnet-5-5` with the existing
+subscription login. Actual execution-terminal and dependency checks,
+authorized preflight and fresh before/safety evidence
+remain open. The unchanged harness does not lock/capture resolved dependencies;
+retain/check the actual inventories before accepting a comparison. Items 84,
+90 and 99 remain open, in the approved order, with integration helpers in core V1.
+
 | Items | Content |
 |---|---|
 | **90** | [Corrected design](84-90-pack-migration-design.md) approved 2026-12-31: eight core commands; three packs; no-flag reconciliation, explicit retained-file resolution and core integration helpers. [Inventory](84-90-instruction-inventory.md), [combined plan](84-90-lean-core-lighter-defaults-plan.md), [approved baseline record](84-90-baseline-record.md). Evidence-checked findings and pilot false-finding rate remain required. Execution/runtime implementation stay paused; fresh baseline and acceptance evidence remain open |
